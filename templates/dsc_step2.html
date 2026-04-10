@@ -1,0 +1,259 @@
+{% extends 'dsc_base.html' %}
+{% set dsc_step = 4 %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <div class="step-title" data-i18n="dsc.step4.title">Step 4: UP — Validate &amp; Generate</div>
+    <div class="warn" style="background:rgba(11,61,145,0.08);border-left-color:#0b3d91;color:#0b3d91;">
+      <strong data-i18n="dsc.shared.what">What are these certificates?</strong><br />
+      <div style="margin-top:6px;line-height:1.5;font-size:13px;">
+        <span data-i18n="dsc.step4.help" data-i18n-html><b>UP.pem</b> is the signing certificate used for generating CMS.<br /><b>UP.key</b> is the private key that must match <b>UP.pem</b>.<br />Click <b>Validate UP</b> first — then <b>Next</b> becomes available.</span>
+      </div>
+    </div>
+
+    {% if error %}<div class="warn">{{ error }}</div>{% endif %}
+    {% if validated %}<div class="success"><strong data-i18n="dsc.step4.validation_success">Validation successful.</strong> <span data-i18n="dsc.step4.cert_key_valid">Certificate &amp; key are valid. You can click</span> <em data-i18n="dsc.step4.next_text">Next</em> <span data-i18n="dsc.step4.now_text">now.</span></div>{% endif %}
+
+    <form id="cmsForm" method="post" enctype="multipart/form-data" action="{{ url_for('dsc.dsc_step4') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+      <fieldset>
+        <legend data-i18n="dsc.step4.up_source">UP Source</legend>
+        <input type="hidden" name="up_source" value="upload">
+
+        <p class="boxlabel" data-i18n="dsc.step4.upload_label">Upload UP.pem + UP.key</p>
+
+        <div id="up-upload-box" style="margin-top:10px;">
+          <label id="up-password" class="up-password-field">
+            <span data-i18n="dsc.step4.up_key_password">UP key password</span>&nbsp;
+            <input type="password" name="up_password" placeholder="passphrase" data-i18n="dsc.step4.placeholder_passphrase" data-i18n-placeholder>
+          </label>
+
+          <div class="up-file-field">
+            <span class="up-file-label" data-i18n="dsc.step4.up_pem">UP.pem</span>
+            <button type="button" class="btn secondary up-file-trigger" data-target="UP_pem">Choose File</button>
+            <span
+              class="file-picked{% if up_pem_uploaded %} is-picked{% endif %}"
+              id="UP_pem_name"
+              data-empty-label="No file selected"
+              data-uploaded="{{ 'true' if up_pem_uploaded else 'false' }}"
+              data-server-name="{{ up_pem_display_name or '' }}">{{ up_pem_display_name or 'No file selected' }}</span>
+            <input id="UP_pem" class="up-file-input" type="file" name="UP_pem" accept=".pem">
+          </div>
+
+          <div class="up-file-field">
+            <span class="up-file-label" data-i18n="dsc.step4.up_key">UP.key</span>
+            <button type="button" class="btn secondary up-file-trigger" data-target="UP_key">Choose File</button>
+            <span
+              class="file-picked{% if up_key_uploaded %} is-picked{% endif %}"
+              id="UP_key_name"
+              data-empty-label="No file selected"
+              data-uploaded="{{ 'true' if up_key_uploaded else 'false' }}"
+              data-server-name="{{ up_key_display_name or '' }}">{{ up_key_display_name or 'No file selected' }}</span>
+            <input id="UP_key" class="up-file-input" type="file" name="UP_key" accept=".key,.pem">
+          </div>
+        </div>
+
+        <style>
+          #up-upload-box {
+            display: flex;
+            align-items: center;
+            gap: 10px 16px;
+            flex-wrap: wrap;
+            overflow-x: auto;
+          }
+
+          .up-password-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+          }
+
+          .up-password-field input[name="up_password"] {
+            min-width: calc(240px - 3cm) !important;
+            width: calc(240px - 3cm) !important;
+          }
+
+          .up-file-field {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1 1 320px;
+            min-width: 280px;
+            white-space: nowrap;
+          }
+
+          .up-file-label {
+            color: #111827;
+            font-weight: 500;
+          }
+
+          .up-file-trigger {
+            min-width: 120px;
+            padding: 8px 12px;
+          }
+
+          .up-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+            opacity: 0;
+            pointer-events: none;
+          }
+
+          .file-picked {
+            font-size: 12px;
+            color: #6b7280;
+            background: #f3f4f6;
+            padding: 6px 10px;
+            border-radius: 999px;
+            max-width: 240px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            border: 1px solid #e5e7eb;
+          }
+
+          .file-picked.is-picked {
+            color: #166534;
+            background: #dcfce7;
+            border-color: #86efac;
+          }
+
+          @media (max-width: 960px) {
+            .up-file-field {
+              min-width: 100%;
+            }
+          }
+        </style>
+      </fieldset>
+
+      <div style="font-size:12px;color:#6b7280;margin-top:6px;" data-i18n="dsc.step4.validate_note">Validate UP to enable Next.</div>
+
+      <div class="actions" style="justify-content:space-between">
+        <a class="btn secondary" href="{{ url_for('dsc.dsc_step2_view') }}" data-i18n="dsc.step4.btn_back">Back</a>
+        <span>
+          <button id="validateUpBtn" type="submit" name="action" value="validate" class="btn secondary" data-i18n="dsc.step4.btn_validate">Validate UP</button>
+          {% if validated %}<button id="btn-generate-cms" class="btn" type="submit" name="action" value="generate" data-i18n="dsc.step4.btn_next">Next</button>{% endif %}
+        </span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script nonce="{{ g.nonce }}">
+  (function () {
+    function t(key, fallback) {
+      try {
+        return (globalThis.I18N && typeof globalThis.I18N.t === 'function')
+          ? globalThis.I18N.t(key, fallback)
+          : (fallback || key);
+      } catch (_) {
+        return fallback || key;
+      }
+    }
+
+    function isEncryptedPEM(text) {
+      if (!text) return false;
+      return /ENCRYPTED PRIVATE KEY|BEGIN ENCRYPTED PRIVATE KEY|Proc-Type:\s*4,ENCRYPTED/i.test(text);
+    }
+
+    function getPickedSpan(id) {
+      return document.getElementById(id + '_name');
+    }
+
+    function getEmptyLabel(span) {
+      if (!span) return t('upload.file.none', 'No file selected');
+      return span.dataset.emptyLabel || t('upload.file.none', 'No file selected');
+    }
+
+    function updatePicked(id) {
+      var input = document.getElementById(id);
+      var span = getPickedSpan(id);
+      if (!input || !span) return;
+
+      var f = input.files && input.files[0];
+      if (f) {
+        span.textContent = f.name;
+        span.classList.add('is-picked');
+        span.dataset.uploaded = 'false';
+      } else if (span.dataset.uploaded === 'true' && span.dataset.serverName) {
+        span.textContent = span.dataset.serverName;
+        span.classList.add('is-picked');
+      } else {
+        span.textContent = getEmptyLabel(span);
+        span.classList.remove('is-picked');
+      }
+
+      syncValidateState();
+    }
+
+    function hasFile(id) {
+      var input = document.getElementById(id);
+      var span = getPickedSpan(id);
+      var localFile = !!(input && input.files && input.files.length > 0);
+      var uploadedFile = !!(span && span.dataset.uploaded === 'true' && span.dataset.serverName);
+      return localFile || uploadedFile;
+    }
+
+    function syncValidateState() {
+      var validateBtn = document.getElementById('validateUpBtn');
+      if (!validateBtn) return;
+      validateBtn.disabled = !(hasFile('UP_pem') && hasFile('UP_key'));
+    }
+
+    function detectEncryptedKey(file) {
+      var box = document.getElementById('up-password');
+      if (!box || !file) {
+        return;
+      }
+
+      if (typeof file.text === 'function') {
+        file.text()
+          .then(function (txt) {
+            box.style.display = isEncryptedPEM(txt) ? 'flex' : 'none';
+          })
+          .catch(function () {
+            box.style.display = 'flex';
+          });
+      } else {
+        box.style.display = 'flex';
+      }
+    }
+
+    document.querySelectorAll('.up-file-trigger').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var targetId = btn.getAttribute('data-target');
+        var input = targetId ? document.getElementById(targetId) : null;
+        if (input) {
+          input.click();
+        }
+      });
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target && (e.target.id === 'UP_pem' || e.target.id === 'UP_key')) {
+        updatePicked(e.target.id);
+      }
+      if (e.target && e.target.name === 'UP_key') {
+        var f = e.target.files && e.target.files[0];
+        detectEncryptedKey(f);
+      }
+    });
+
+    ['UP_pem', 'UP_key'].forEach(updatePicked);
+    syncValidateState();
+
+    // Use normal browser form submission for DSC file-upload steps.
+    // The fetch/document.write path was causing brittle route handling on validate.
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'dsc_base.html' %}
+{% set dsc_step = 2 %}
+{% block content %}
+<div class="container">
+  <div class="card">
+    <div class="step-title" data-i18n="dsc.dn.step2.title">Step 2: Subject DN (optional)</div>
+    <form method="post" action="{{ url_for('dsc.dn_step2') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <fieldset>
+        <legend data-i18n="dsc.dn.step2.legend">Subject DN (for new DSC)</legend>
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">
+          <label>
+            <span data-i18n="dsc.dn.step2.country_label">Country (C)</span>
+            <button type="button" class="info-icon" aria-label="Information">i
+              <span class="info-tooltip" data-i18n="dsc.dn.step2.help.country">Help</span>
+            </button>
+            <input type="text" name="dn_c" maxlength="2" placeholder="e.g., XC"
+              value="{{ request.form.get('dn_c', '').upper() }}"
+              oninput="this.value = this.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0,2)"
+              style="text-transform: uppercase;" data-i18n="dsc.dn.step2.country_placeholder" data-i18n-placeholder>
+          </label>
+
+          <label>
+            <span data-i18n="dsc.dn.step2.state_label">State/Province (ST)</span>
+            <button type="button" class="info-icon" aria-label="Information">i
+              <span class="info-tooltip" data-i18n="dsc.dn.step2.help.state">Help</span>
+            </button>
+            <input type="text" name="dn_st" placeholder="e.g., Test State" value="{{ request.form.get('dn_st', '') }}"
+              data-i18n="dsc.dn.step2.state_placeholder" data-i18n-placeholder>
+          </label>
+
+          <label>
+            <span data-i18n="dsc.dn.step2.locality_label">Locality (L)</span>
+            <button type="button" class="info-icon" aria-label="Information">i
+              <span class="info-tooltip" data-i18n="dsc.dn.step2.help.locality">Help</span>
+            </button>
+            <input type="text" name="dn_l" placeholder="e.g., Geneva" value="{{ request.form.get('dn_l', '') }}"
+              data-i18n="dsc.dn.step2.locality_placeholder" data-i18n-placeholder>
+          </label>
+
+          <label>
+            <span data-i18n="dsc.dn.step2.org_label">Organization (O)</span>
+            <button type="button" class="info-icon" aria-label="Information">i
+              <span class="info-tooltip" data-i18n="dsc.dn.step2.help.org">Help</span>
+            </button>
+            <input type="text" name="dn_o" placeholder="e.g., WHO" value="{{ request.form.get('dn_o', '') }}"
+              data-i18n="dsc.dn.step2.org_placeholder" data-i18n-placeholder>
+          </label>
+
+          <label>
+            <span data-i18n="dsc.dn.step2.org_unit_label">Org Unit (OU)</span>
+            <button type="button" class="info-icon" aria-label="Information">i
+              <span class="info-tooltip" data-i18n="dsc.dn.step2.help.org_unit">Help</span>
+            </button>
+            <input type="text" name="dn_ou" placeholder="e.g., R&D" value="{{ request.form.get('dn_ou', '') }}"
+              data-i18n="dsc.dn.step2.org_unit_placeholder" data-i18n-placeholder>
+          </label>
+
+          <label>
+            <span data-i18n="dsc.dn.step2.cn_label">Common Name (CN)</span>
+            <button type="button" class="info-icon" aria-label="Information">i
+              <span class="info-tooltip" data-i18n="dsc.dn.step2.help.cn">Help</span>
+            </button>
+            <input type="text" name="dn_cn" placeholder="e.g., NationXC_TNP" value="{{ request.form.get('dn_cn', '') }}"
+              data-i18n="dsc.dn.step2.cn_placeholder" data-i18n-placeholder>
+          </label>
+        </div>
+        <p class="note" data-i18n="dsc.dn.step2.note">
+          Leave blank to reuse the SCA subject you validated in Step 1.
+        </p>
+      </fieldset>
+      <div class="actions between">
+        <a class="btn secondary" href="{{ url_for('dsc.dsc_step1') }}" data-i18n="dsc.btn.back_step">
+          Back
+        </a>
+        <button type="submit" name="action" value="next" class="btn" data-i18n="dsc.dn.step2.btn_next">
+          Next
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

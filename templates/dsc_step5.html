@@ -1,0 +1,165 @@
+{% extends 'dsc_base.html' %}
+{% set dsc_step = 5 %}
+{% block content %}
+
+<style>
+  .hdr {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 6px;
+    /* small space between name + buttons */
+  }
+
+  .hdr> :first-child {
+    flex: unset;
+    /* prevents large spacing */
+  }
+</style>
+
+<div class="container">
+  <div class="card">
+    <div class="step-title" data-i18n="dsc.step5.title">Step 5: Summary</div>
+    <p class="note" data-i18n="dsc.step5.note">
+      PEM contents are masked for display.
+    </p>
+
+    <!-- PEM block -->
+    <div class="card-sec" style="margin-bottom:18px">
+      <div class="hdr" style="margin-bottom:8px">
+        <label for="pem_box5" class="boxlabel" style="margin:0" data-i18n="dsc.step5.pem_label">
+          DSC.pem (masked)
+        </label>
+        <a id="dl_pem5" class="btn" href="{{ url_for('dsc.dl', name='DSC.pem') }}" download
+          data-i18n="dsc.common.download">
+          Download
+        </a>
+        <button id="copy_pem5" type="button" class="btn" data-cache-key="dsc:pem"
+          data-raw-url="{{ url_for('dsc.raw', name='DSC.pem') }}" data-i18n="dsc.common.copy">
+          Copy
+        </button>
+      </div>
+      <textarea id="pem_box5" class="box pem-tight" readonly
+        style="width:100%;height:380px;font-family:monospace;font-size:13px;white-space:pre;line-height:1.2;border:1px solid #d0d8e8;border-radius:8px;padding:10px"></textarea>
+    </div>
+
+    <!-- Non-PEM key block -->
+    <div class="card-sec" style="margin-bottom:18px">
+      <div class="hdr">
+        <span id="key_label5" {% if has_enc %} data-i18n="dsc.step5.key_label_enc" {% elif has_plain %}
+          data-i18n="dsc.step5.key_label_plain" {% else %} data-i18n="dsc.step5.key_label_none" {% endif %}>
+          {% if has_enc %}
+          DSC.key.enc
+          {% else %}
+          DSC.key
+          {% endif %}
+        </span>
+
+        <form method="post" action="{% if has_enc %}{{ url_for('dsc.secret_download', name='DSC.key.enc') }}{% elif has_plain %}{{ url_for('dsc.secret_download', name='DSC.key') }}{% else %}#{% endif %}" style="display:inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf }}">
+          <button id="dl_key5" class="btn" type="submit" {% if not (has_enc or has_plain) %}disabled{% endif %} data-i18n="dsc.common.download">
+            Download
+          </button>
+        </form>
+
+      </div>
+    </div>
+
+    <!-- Optional CMS b64 -->
+    <div class="card-sec" style="margin-bottom:18px">
+      <div class="hdr">
+        <span data-i18n="dsc.step5.cms_label">DSC_cmsb64</span>
+        <a id="dl_cms5" class="btn" href="{{ url_for('dsc.dl', name='DSC_cms.b64') }}" download
+          data-i18n="dsc.common.download">
+          Download
+        </a>
+        <button id="copy_cms5" type="button" class="btn" data-cache-key="dsc:cms"
+          data-raw-url="{{ url_for('dsc.raw', name='DSC_cms.b64') }}" data-i18n="dsc.common.copy">
+          Copy
+        </button>
+      </div>
+    </div>
+
+    <div class="actions" style="justify-content:space-between">
+      <a class="btn secondary" href="{{ url_for('dsc.dsc_step4') }}" data-i18n="dsc.step5.btn_back">
+        Back
+      </a>
+      <a class="btn" id="btnDscDownloadAll" href="{{ url_for('dsc.zip_all') }}" download
+        data-i18n="dsc.step5.btn_download_all">
+        Download Public DSC Bundle
+      </a>
+      <a class="btn" id="btn-upload-dsc" href="{{ url_for('gpg_routes.upload_dsc') }}" data-i18n="dsc.step5.btn_upload_dsc">
+        Next-&gt;Upload DSC
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<script type="module" nonce="{{ g.nonce }}">
+  function getCsrfTokenFromMeta() {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    return meta ? meta.getAttribute('content') : '';
+  }
+
+  async function fetchText(url) {
+    const res = await fetch(url, {
+      headers: { 'X-CSRFToken': getCsrfTokenFromMeta() },
+      credentials: 'same-origin',
+      cache: 'no-store'
+    });
+    if (!res.ok) throw new Error(`fetch failed ${res.status}`);
+    return await res.text();
+  }
+
+  // PEM
+  const pemRaw = "{{ url_for('dsc.raw', name='DSC.pem') }}";
+
+  // CMS
+  const cmsRaw = "{{ url_for('dsc.raw', name='DSC_cms.b64') }}";
+
+  // Prefetch + cache full values so Copy works reliably (no async fetch during click gesture)
+  try {
+    // PEM full + masked display
+    const pemFull = await fetchText(pemRaw);
+    if (typeof globalThis.cacheCopyText === 'function') {
+      globalThis.cacheCopyText('dsc:pem', pemFull);
+    }
+    const box = document.getElementById('pem_box5');
+    if (box) {
+      box.value = (globalThis.maskPemFirstLast ? globalThis.maskPemFirstLast(pemFull) : pemFull);
+      if (globalThis.autosize) {
+        globalThis.autosize(box);
+      }
+    }
+
+    // CMS full cached
+    const cmsFull = await fetchText(cmsRaw);
+    if (typeof globalThis.cacheCopyText === 'function') {
+      globalThis.cacheCopyText('dsc:cms', cmsFull);
+    }
+
+  } catch (e) {
+    console.error(e);
+  }
+
+</script>
+
+<script nonce="{{ g.nonce }}">
+  (function () {
+    try {
+      const k = 'auto_dl_dsc_done';
+      if (sessionStorage.getItem(k) === '1') return;
+      const a = document.getElementById('btnDscDownloadAll');
+      if (a && a.getAttribute('href')) {
+        sessionStorage.setItem(k, '1');
+        setTimeout(() => {
+          try { a.click(); } catch (e) { console.error(e); }
+        }, 600);
+      }
+    } catch (e) { console.error(e); }
+
+  })();
+</script>
+
+{% endblock %}

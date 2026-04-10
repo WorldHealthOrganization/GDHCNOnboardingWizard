@@ -1,0 +1,124 @@
+{
+  "name": "onboarding-wizard",
+  "version": "1.0.0-beta",
+  "description": "Start smart. Make waves.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev-runner.cjs",
+    "start": "electron .",
+    "test": "jest --verbose",
+    "test:coverage": "jest --coverage",
+    "build:backend": "build/backend/build_backend.bat",
+    "build:py": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File build/backend/build_backend.ps1",
+    "dist": "npm run build:py && electron-builder --win nsis --publish never",
+    "dist:full": "npm run build:backend && npm run dist",
+    "dist:portable": "npm run build:py && electron-builder --win portable",
+    "prep": "echo Skipping prep step - tools must already be in resources\\bin",
+    "prep:online": "powershell -NoLogo -NoProfile -ExecutionPolicy Bypass -File scripts/prep-online.ps1",
+    "audit:prod": "npm audit --omit=dev",
+    "audit:all": "npm audit",
+    "dist:dir": "npm run build:py && electron-builder --dir"
+  },
+  "dependencies": {
+    "get-port": "7.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "electron": "41.2.0",
+    "electron-builder": "26.8.2",
+    "eslint": "10.0.3",
+    "globals": "17.4.0",
+    "jest": "30.2.0",
+    "jest-environment-jsdom": "30.2.0"
+  },
+  "author": "Opsteam",
+  "build": {
+    "appId": "com.who.onboardingwizard",
+    "productName": "WHO Onboarding Wizard (Beta)",
+    "asar": true,
+    "compression": "maximum",
+    "icon": "build/icon.ico",
+    "directories": {
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json",
+      "!**/*.map",
+      "!**/*.ts",
+      "!**/*.tsx",
+      "!**/*.md",
+      "!**/test/**",
+      "!**/__tests__/**",
+      "!backend/**",
+      "!**/*.py"
+    ],
+    "asarUnpack": [
+      "**/*.node"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/bin",
+        "to": "bin"
+      },
+      {
+        "from": "resources/python",
+        "to": "python"
+      },
+      {
+        "from": "backend-dist/wizard-backend",
+        "to": "backend/wizard-backend"
+      },
+      {
+        "from": "templates",
+        "to": "templates"
+      },
+      {
+        "from": "static",
+        "to": "static"
+      },
+      {
+        "from": "dsc_module",
+        "to": "dsc_module"
+      },
+      {
+        "from": "guardian.py",
+        "to": "guardian.py"
+      },
+      {
+        "from": "device_binding.py",
+        "to": "device_binding.py"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis"
+        }
+      ],
+      "artifactName": "${productName}-${version}.${ext}",
+      "verifyUpdateCodeSignature": false,
+      "signAndEditExecutable": true,
+      "forceCodeSigning": false
+    },
+    "nsis": {
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "WHO Onboarding Wizard (Beta)",
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

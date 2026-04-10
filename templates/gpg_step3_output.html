@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>GPG Key Generator - Step 3 (Summary)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta content="{{ csrf }}" name="csrf-token" />
+  
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+      color: #f9fafb;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00477d;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, 0.15);
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.25s;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    /* MAIN LAYOUT */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 28px 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      color: #0b3d91;
+      font-size: 24px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 16px;
+    }
+
+    .section {
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 18px 20px;
+      margin-top: 14px;
+    }
+
+    /* INFO BOX */
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 12px 16px;
+      margin: 16px 0 10px;
+      border-radius: 6px;
+    }
+
+    .info-box-title {
+      color: #1976d2;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .info-box-text {
+      color: #0d47a1;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .alert-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    .alert-warn {
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fef08a;
+    }
+
+
+
+    .alert-ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert-info {
+      background: #e0f2fe;
+      color: #075985;
+      border: 1px solid #bae6fd;
+    }
+
+    /* SUMMARY GRID (Max 4 lines of info) */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px 16px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .summary-label {
+      font-weight: 600;
+      color: #374151;
+    }
+
+    .summary-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: #111827;
+      margin-top: 2px;
+      word-break: break-all;
+    }
+
+    /* PRIVATE KEY PREVIEW – ONLY FIRST 4 LINES */
+    .code-preview {
+      margin-top: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      background: #111827;
+      color: #e5e7eb;
+      border-radius: 8px;
+      padding: 10px 12px;
+      max-height: 140px;
+      overflow: hidden;
+      white-space: pre-wrap;
+    }
+
+    .code-note {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #00477d 0%, #005f9e 50%, #0093d5 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.6);
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.8);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      box-shadow: 0 6px 14px rgba(148, 163, 184, 0.4);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148, 163, 184, 0.6);
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* STEPPER */
+    .stepper-container {
+      margin: 20px 0 24px;
+      padding: 12px 0 20px;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .stepper-4-steps {
+      max-width: 700px;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 3px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #374151;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 3;
+    }
+
+    .step-item.active .step-circle {
+      background: linear-gradient(135deg, #0b3d91, #1e5bb8);
+      border-color: #0b3d91;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(11, 61, 145, 0.4);
+      transform: scale(1.15);
+    }
+
+    .step-item.completed .step-circle {
+      background: linear-gradient(135deg, #bbf7d0, #86efac);
+      border-color: #22c55e;
+      color: #052e16;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+    }
+
+    .step-item.completed .step-circle::after {
+      content: '✓';
+      position: absolute;
+      font-size: 24px;
+      color: #052e16;
+      font-weight: bold;
+    }
+
+    .step-label {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-align: center;
+      max-width: 120px;
+      line-height: 1.3;
+    }
+
+    .step-item.active .step-label {
+      color: #0b3d91;
+      font-weight: 700;
+    }
+
+    .step-item.completed .step-label {
+      color: #22c55e;
+    }
+
+    .step-line {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .step-progress {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      z-index: 1;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+
+      .navbar {
+        padding: 16px 20px;
+        margin: -16px -16px 20px -16px;
+      }
+
+      .wizard-container {
+        padding: 22px;
+      }
+
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+
+      .step-label {
+        font-size: 10px;
+        max-width: 80px;
+      }
+
+      .step-line,
+      .step-progress {
+        top: 20px;
+      }
+    }
+
+    /* GitHub GPG section (download page) */
+    .gh-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: end;
+      margin-top: 10px;
+    }
+
+    .gh-field {
+      min-width: 0;
+    }
+
+    .gh-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    @media (max-width: 720px) {
+      .gh-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .gh-buttons {
+        justify-content: flex-start;
+      }
+    }
+
+    .gh-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.18);
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+    }
+
+    .gh-input::placeholder {
+      color: rgba(15, 23, 42, 0.45);
+    }
+  
+</style>
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="wizard-container">
+
+      <!-- SMART STEPPER (differs for new vs existing path) -->
+      <div class="stepper-container" id="stepper-5-steps" style="display:none;">
+        <div class="stepper">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress5"></div>
+
+          <div class="step-item completed">
+            <div class="step-circle">1</div>
+            <div class="step-label">Choose Key</div>
+          </div>
+
+          <div class="step-item completed">
+            <div class="step-circle">2</div>
+            <div class="step-label">Generate Key</div>
+          </div>
+
+          <div class="step-item active">
+            <div class="step-circle">3</div>
+            <div class="step-label">Review &amp; Download</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">4</div>
+            <div class="step-label">Sign &amp; Configure</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">5</div>
+            <div class="step-label">Key Material</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stepper-container" id="stepper-4-steps" style="display:none;">
+        <div class="stepper stepper-4-steps">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress4"></div>
+
+          <div class="step-item completed">
+            <div class="step-circle">1</div>
+            <div class="step-label">Choose Key</div>
+          </div>
+
+          <div class="step-item completed">
+            <div class="step-circle">2</div>
+            <div class="step-label">Upload Key</div>
+          </div>
+
+          <div class="step-item active">
+            <div class="step-circle">3</div>
+            <div class="step-label">Key Summary</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">4</div>
+            <div class="step-label">Sign &amp; Configure</div>
+          </div>
+        </div>
+      </div>
+
+      <h1 data-i18n="gpg.step3_output.title">Step 3: GPG Key Summary</h1>
+      <p class="subtitle">
+        Review the detected GPG key details. When you're ready, continue to configure global Git signing.
+      </p>
+
+      <!-- Info box -->
+      <div class="info-box">
+        <div class="info-box-title">🔍 Key summary</div>
+        <p class="info-box-text">
+          The wizard has loaded your GPG key from this session. Only a short summary and a few masked
+          lines are shown here, to keep the page compact and secure.
+        </p>
+      </div>
+
+      {% if not gpg_available %}
+      <div class="alert alert-error">
+        GPG support is not available in this backend: {{ gpg_error or 'Unknown error' }}
+      </div>
+      {% else %}
+
+      {% if not result %}
+      <div class="alert alert-warn">
+        No key information was found for this session. Please generate a new key (New Key path)
+        or upload an existing private key again, then return to this step.
+      </div>
+      {% else %}
+
+      <!-- 4-line summary block -->
+      <div class="section">
+        <div class="summary-grid">
+          <div>
+            <div class="summary-label">Fingerprint</div>
+            <div class="summary-value">{{ result.fingerprint }}</div>
+          </div>
+          <div>
+            <div class="summary-label">Key ID</div>
+            <div class="summary-value">{{ result.keyid }}</div>
+          </div>
+          <div>
+            <div class="summary-label">Source</div>
+            <div class="summary-value">
+              {% if mode == 'new' or result.from == 'new' %}
+              New key generated in this wizard
+              {% elif mode == 'existing' or result.from == 'existing' %}
+              Existing private key uploaded
+              {% else %}
+              {{ result.from or mode or 'Unknown' }}
+              {% endif %}
+            </div>
+          </div>
+          <div>
+            <div class="summary-label">Session</div>
+            <div class="summary-value">
+              This key will be used for local signing and onboarding materials in this wizard.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Masked private key preview: ONLY FIRST 4 LINES -->
+      {% if masked_private %}
+      <div class="section">
+        <div class="summary-label" style="margin-bottom:6px;">Masked Private Key Preview (first 4 lines)</div>
+        {% set lines = masked_private.split('\n') %}
+        <pre class="code-preview">{% for line in lines[:4] %}
+{{ line }}
+{% endfor %}{% if lines|length > 4 %}
+…
+{% endif %}</pre>
+        <div class="code-note">
+          The full private key is stored only inside this local wizard workspace and is never sent to WHO.
+          Download or back up your key from the previous step if you need a full copy.
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- GitHub public key status (shown below the private key preview) -->
+      <div class="section" id="githubGpgSection">
+        <div class="summary-label" style="margin-bottom:6px;">GitHub public GPG key</div>
+        <p class="code-note" style="margin-top:0;">
+          Optional: Add this public GPG key to your GitHub account so GitHub can verify your signed commits.
+          (You must check the status before moving to the next wizard step.)
+        </p>
+
+        {% if result and result.github_gpg %}
+        {% set gg = result.github_gpg %}
+        {% if gg.action == 'added' %}
+        <div class="alert alert-ok">✅ Public key was added to GitHub.</div>
+        {% elif gg.action == 'exists' %}
+        <div class="alert alert-ok">✅ Public key is already present on GitHub.</div>
+        {% elif gg.action == 'error' %}
+        <div class="alert alert-error">❌ GitHub request previously failed. You can try again below.</div>
+        {% endif %}
+        {% endif %}
+
+        <div id="githubGpgRuntimeStatus" class="alert" style="display:none;"></div>
+
+        <div class="gh-grid">
+          <div class="gh-field">
+            <div class="summary-label" style="margin-bottom:6px;">GitHub token (PAT)</div>
+            <input id="githubPatInput" type="password" placeholder="ghp_..." autocomplete="off" spellcheck="false"
+              class="gh-input">
+            <div class="code-note" style="margin-top:6px;">
+              Enter a GitHub token with <code>write:gpg_key</code> (classic) or “GPG keys: write” (fine‑grained).
+              Stored only in this session.
+            </div>
+          </div>
+
+          <div class="gh-buttons">
+            <button class="btn btn-secondary" type="button" id="btnCheckGithubGpg">Check status</button>
+            <button class="btn" type="button" id="btnAddGithubGpg" style="display:none;">Add to GitHub</button>
+          </div>
+        </div>
+      </div>
+
+
+
+      <!-- Download actions -->
+      {% set is_new = (mode == 'new' or (result and result.from == 'new')) %}
+      {% if is_new %}
+      <div class="section">
+        <div class="summary-label" style="margin-bottom:6px;">
+          Download your generated key files
+        </div>
+        <p class="code-note">
+          A zip named <b>gpg keys.zip</b> will download automatically. Keep it safe and backed up.
+          WHO never receives your private key.
+        </p>
+        <div class="actions-group" style="margin-top:10px; flex-wrap:wrap;">
+          <button class="btn" type="button" id="btnDownloadGpgZip">
+            Download gpg keys.zip
+          </button>
+        </div>
+      </div>
+      {% else %}
+      <div class="section">
+        <div class="summary-label" style="margin-bottom:6px;">
+          GPG key download
+        </div>
+        <p class="code-note">
+          You uploaded an existing key. No download is required.
+        </p>
+      </div>
+      {% endif %}
+
+
+      {% endif %}
+      {% endif %}
+
+      <!-- Navigation buttons: Back to GPG options, Next to Signing -->
+      <div class="section" style="margin-top:18px;">
+        <div class="actions-row">
+          <div class="actions-group">
+            <a class="btn btn-secondary" href="/gpg" data-i18n="gpg.step3_output.back">
+              ← Back to GPG Options
+            </a>
+          </div>
+          <div class="actions-group">
+            <button class="btn" id="btnNextSigning" type="button" data-i18n="gpg.step3_output.next" disabled>
+              Next → Configure Local Signing
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden form for secure POST-based download -->
+      <form id="gpgZipForm" method="POST" action="/gpg/download/zip" style="display:none;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      </form>
+
+    </div>
+  </div>
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+  <script nonce="{{ g.nonce }}">
+    // Smart stepper detection based on path (new vs existing)
+    (function () {
+      var path = localStorage.getItem('gpgPath') || 'existing';
+      if (path === 'new') {
+        document.getElementById('stepper-5-steps').style.display = 'block';
+        document.getElementById('stepper-4-steps').style.display = 'none';
+        var pb5 = document.getElementById('stepProgress5');
+        if (pb5) {
+          setTimeout(function () {
+            pb5.style.width = '50%';   // Step 3 of 5
+          }, 100);
+        }
+      } else {
+        document.getElementById('stepper-5-steps').style.display = 'none';
+        document.getElementById('stepper-4-steps').style.display = 'block';
+        var pb4 = document.getElementById('stepProgress4');
+        if (pb4) {
+          setTimeout(function () {
+            pb4.style.width = '66%';  // Step 3 of 4
+          }, 100);
+        }
+      }
+    })();
+  </script>
+
+  <script nonce="{{ g.nonce }}">
+    // Gate Next until GitHub confirms the public key exists (or is added).
+    (function () {
+      const nextBtn = document.getElementById('btnNextSigning');
+      if (!nextBtn) return;
+
+      function setReady(ready) {
+        nextBtn.disabled = !ready;
+        nextBtn.style.opacity = ready ? '1' : '0.6';
+        nextBtn.style.cursor = ready ? 'pointer' : 'not-allowed';
+        if (ready) {
+          nextBtn.classList.add('ready');
+          setTimeout(() => nextBtn.classList.remove('ready'), 1400);
+        }
+      }
+
+      // default: locked
+      setReady(false);
+
+      // server already confirmed in a previous session run
+      const initial = "{{ (result.github_gpg.get('action') if result and result.github_gpg else '') }}";
+      if (initial === 'exists' || initial === 'added') setReady(true);
+
+      nextBtn.addEventListener('click', function () {
+        if (nextBtn.disabled) return;
+        globalThis.location.href = '/gpg/signing';
+      });
+
+      // export for the GitHub check/add handlers below
+      window.__setGpgNextReady = setReady;
+    })();
+  </script>
+
+  <script nonce="{{ g.nonce }}">
+    // Download helper – POST to /gpg/download/zip with CSRF
+    function submitGpgZipDownload() {
+      var form = document.getElementById('gpgZipForm');
+      if (!form) return;
+      form.submit();
+    }
+
+    document.getElementById('btnDownloadGpgZip')?.addEventListener('click', function () {
+      submitGpgZipDownload();
+    });
+
+    // Auto-download after generation (once per session)
+    (function () {
+      try {
+        const doneKey = 'auto_dl_gpg_zip_done';
+        if (sessionStorage.getItem(doneKey) === '1') return;
+
+        const mode = "{{ mode }}";
+        const from = "{{ result.from if result else '' }}";
+        const isNew = (mode === 'new' || from === 'new');
+
+        if (!isNew) return;
+
+        sessionStorage.setItem(doneKey, '1');
+        setTimeout(() => { submitGpgZipDownload(); }, 600);
+      } catch (e) { console.error(e); }
+
+    })();</script>
+
+
+
+
+  <script nonce="{{ g.nonce }}">
+    (function () {
+      function csrfToken() {
+        return document.querySelector('meta[name=csrf-token]')?.content || '';
+      }
+
+      function patInputEl() {
+        return document.getElementById('githubPatInput');
+      }
+
+      function getGithubPat() {
+        return (patInputEl()?.value || '').trim();
+      }
+
+      function setStatus(kind, msg) {
+        var el = document.getElementById('githubGpgRuntimeStatus');
+        if (!el) return;
+        el.style.display = 'block';
+        el.className = 'alert ' + (kind || 'alert-info');
+        el.textContent = msg || '';
+      }
+
+      function clearStatus() {
+        var el = document.getElementById('githubGpgRuntimeStatus');
+        if (!el) return;
+        el.style.display = 'none';
+        el.textContent = '';
+      }
+
+      function hideAdd() {
+        var b = document.getElementById('btnAddGithubGpg');
+        if (b) b.style.display = 'none';
+      }
+
+      function showAdd() {
+        var b = document.getElementById('btnAddGithubGpg');
+        if (b) b.style.display = 'inline-flex';
+      }
+
+      function setNextReady(ready) {
+        try { window.__setGpgNextReady && window.__setGpgNextReady(!!ready); } catch (e) { console.error(e); }
+
+      }
+
+      function setBusy(isBusy) {
+        var btnCheck = document.getElementById('btnCheckGithubGpg');
+        var btnAdd = document.getElementById('btnAddGithubGpg');
+        if (btnCheck) btnCheck.disabled = !!isBusy;
+        if (btnAdd) btnAdd.disabled = !!isBusy;
+        if (patInputEl()) patInputEl().disabled = !!isBusy;
+      }
+
+      function ensurePatOrWarn() {
+        return getGithubPat();
+      }
+
+      function ensureTitleModalAsync() {
+        return new Promise((resolve) => {
+          var overlay = document.getElementById('githubGpgTitleModalOverlay');
+          if (!overlay) {
+            overlay = document.createElement('div');
+            overlay.id = 'githubGpgTitleModalOverlay';
+            overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.55);display:none;align-items:center;justify-content:center;z-index:99999;';
+
+            var panel = document.createElement('div');
+            panel.style.cssText = 'width:min(560px,92vw);background:#111;border:1px solid rgba(255,255,255,0.12);border-radius:14px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,0.5);';
+
+            var title = document.createElement('div');
+            title.style.cssText = 'font-weight:700;font-size:16px;margin-bottom:8px;';
+            title.textContent = 'Key title (GitHub)';
+
+            var msg = document.createElement('div');
+            msg.style.cssText = 'opacity:0.9;line-height:1.35;margin-bottom:10px;font-size:13px;';
+            msg.textContent = 'Provide a descriptive title for this GPG key (this will appear in your GitHub account).';
+
+            var input = document.createElement('input');
+            input.id = 'githubGpgTitleModalInput';
+            input.type = 'text';
+            input.autocomplete = 'off';
+            input.spellcheck = false;
+            input.placeholder = 'e.g., WHO Onboarding Wizard (Laptop)';
+            input.style.cssText = 'width:100%;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.14);background:rgba(255,255,255,0.06);color:#fff;outline:none;';
+
+            var hint = document.createElement('div');
+            hint.style.cssText = 'opacity:0.75;margin-top:8px;font-size:12px;line-height:1.3;';
+            hint.textContent = 'This is optional on GitHub, but we recommend adding a title for clarity.';
+
+            var btnRow = document.createElement('div');
+            btnRow.style.cssText = 'display:flex;gap:10px;justify-content:flex-end;margin-top:12px;';
+
+            var btnCancel = document.createElement('button');
+            btnCancel.type = 'button';
+            btnCancel.id = 'githubGpgTitleModalCancel';
+            btnCancel.className = 'btn btn-secondary';
+            btnCancel.textContent = 'Cancel';
+
+            var btnAdd = document.createElement('button');
+            btnAdd.type = 'button';
+            btnAdd.id = 'githubGpgTitleModalAdd';
+            btnAdd.className = 'btn';
+            btnAdd.textContent = 'Add on GitHub';
+
+            btnRow.appendChild(btnCancel);
+            btnRow.appendChild(btnAdd);
+
+            panel.appendChild(title);
+            panel.appendChild(msg);
+            panel.appendChild(input);
+            panel.appendChild(hint);
+            panel.appendChild(btnRow);
+            overlay.appendChild(panel);
+            document.body.appendChild(overlay);
+          }
+
+          var inputEl = document.getElementById('githubGpgTitleModalInput');
+          var addBtn = document.getElementById('githubGpgTitleModalAdd');
+          var cancelBtn = document.getElementById('githubGpgTitleModalCancel');
+
+          if (inputEl) inputEl.value = '';
+
+          function closeWith(val) {
+            try { overlay.style.display = 'none'; } catch (e) { console.error(e); }
+
+            resolve((val || '').trim());
+          }
+
+          function onAdd() {
+            var v = (inputEl && inputEl.value ? String(inputEl.value) : '').trim();
+            closeWith(v);
+          }
+
+          function onCancel() {
+            closeWith('');
+          }
+
+          if (addBtn) addBtn.onclick = onAdd;
+          if (cancelBtn) cancelBtn.onclick = onCancel;
+          if (inputEl) {
+            inputEl.onkeydown = (ev) => {
+              if (ev && ev.key === 'Enter') onAdd();
+              if (ev && ev.key === 'Escape') onCancel();
+            };
+          }
+
+          overlay.style.display = 'flex';
+          setTimeout(() => {
+            try { inputEl && inputEl.focus(); } catch (e) { console.error(e); }
+          }, 50);
+        });
+      }
+
+      async function postGithub(payload) {
+        const res = await fetch('/gpg/github', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken(),
+            'X-CSRF-Token': csrfToken(),
+          },
+          body: JSON.stringify(payload || {})
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || 'GitHub request failed');
+        }
+        return data.github_gpg || {};
+      }
+
+      async function checkStatus() {
+        clearStatus();
+        hideAdd();
+        setNextReady(false);
+
+        var pat = ensurePatOrWarn();
+        if (!pat) return;
+
+        setBusy(true);
+        setStatus('alert-info', 'Checking GitHub for this public GPG key…');
+
+        try {
+          const gg = await postGithub({ action: 'check', pat: pat });
+
+          if (gg.action === 'exists') {
+            hideAdd();
+            setNextReady(true);
+            setStatus('alert-ok', '✅ Already added on GitHub.');
+          } else if (gg.action === 'missing') {
+            showAdd();
+            setNextReady(false);
+            setStatus('alert-warn', '⚠️ Not found on GitHub. Click “Add to GitHub” to add it.');
+          } else {
+            hideAdd();
+            setNextReady(false);
+            setStatus('alert-error', '❌ Unexpected response from GitHub check.');
+          }
+        } catch (e) {
+          hideAdd();
+          setNextReady(false);
+          setStatus('alert-error', '❌ ' + (e?.message || 'GitHub check failed.'));
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function addKey() {
+        clearStatus();
+
+        var pat = ensurePatOrWarn();
+        if (!pat) return;
+
+        var name = await ensureTitleModalAsync();
+        if (!name) {
+          setStatus('alert-info', 'Add cancelled.');
+          return;
+        }
+
+        setBusy(true);
+        setStatus('alert-info', 'Adding public GPG key to GitHub…');
+
+        try {
+          const gg = await postGithub({ action: 'add', pat: pat, name: name });
+
+          if (gg.action === 'added') {
+            hideAdd();
+            setNextReady(true);
+            setStatus('alert-ok', '✅ Public key added on GitHub.');
+          } else if (gg.action === 'exists') {
+            hideAdd();
+            setNextReady(true);
+            setStatus('alert-ok', '✅ Public key is already present on GitHub.');
+          } else {
+            hideAdd();
+            setNextReady(false);
+            setStatus('alert-error', '❌ GitHub add failed.');
+          }
+        } catch (e) {
+          showAdd();
+          setNextReady(false);
+          setStatus('alert-error', '❌ ' + (e?.message || 'GitHub add failed.'));
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      document.getElementById('btnCheckGithubGpg')?.addEventListener('click', checkStatus);
+      document.getElementById('btnAddGithubGpg')?.addEventListener('click', addKey);
+
+
+
+      hideAdd();
+    })();
+  </script>
+
+
+</body>
+
+</html>

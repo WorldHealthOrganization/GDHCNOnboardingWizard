@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+
+  
+
+  <meta charset="utf-8" />
+  <meta content="width=device-width,initial-scale=1" name="viewport" />
+  <title>Certificate Generator Wizard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* BODY + GLOBAL BACKGROUND */
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar-flow {
+      margin: 0;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .navbar .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: #00477d;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, 0.15);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      transition: all 0.25s;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    /* GENERIC LAYOUT */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto 50px auto;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 24px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .card {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    .actions.between {
+      justify-content: space-between;
+    }
+
+    .push {
+      margin-left: auto;
+    }
+
+    /* STEP / FLOW TITLES */
+    .step-title,
+    .flow-step-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0b3d91;
+      margin-bottom: 14px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    /* FIELDSETS / INPUTS */
+    legend {
+      padding: 0 6px;
+      color: #0b3d91;
+      font-weight: 600;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="password"],
+    input[type="number"],
+    input[type="file"] {
+      border: 1px solid #c9def7;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    fieldset {
+      border: 1px solid #c9def7;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      background: #f7fbff;
+    }
+
+    /* FORM HELPERS */
+    .form-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 15px;
+      position: relative;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333333;
+    }
+
+    .form-group input:not([type="file"]),
+    .form-group select,
+    .form-group textarea {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    /* BUTTONS */
+    .btn,
+    .btn-primary {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.2s;
+      font-family: inherit;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover,
+    .btn-primary:hover {
+      box-shadow: 0 6px 18px rgba(102, 126, 234, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn.secondary,
+    .btn-secondary,
+    .back-btn {
+      background: #e5e7eb;
+      color: #111827;
+      box-shadow: none;
+    }
+
+    .btn.secondary:hover,
+    .btn-secondary:hover,
+    .back-btn:hover {
+      background: #d1d5db;
+    }
+
+    /* SMALL ACTION BUTTONS (COPY / DOWNLOAD) */
+    .copy-btn,
+    .download-btn,
+    .add-cert-btn,
+    .remove-cert-btn {
+      margin-left: 10px;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: none;
+      font-size: 12px;
+    }
+
+    .copy-btn,
+    .download-btn {
+      background: #0b3d91;
+      color: #ffffff;
+    }
+
+    .copy-btn:hover,
+    .download-btn:hover {
+      background: #06255b;
+    }
+
+    /* contrast-safe add/remove cert buttons */
+    .add-cert-btn,
+    .remove-cert-btn {
+      background: #ffedd5;
+      /* light orange */
+      color: #7c2d12;
+      /* dark brown text */
+      border: 1px solid #fdba74;
+    }
+
+    .add-cert-btn:hover,
+    .remove-cert-btn:hover {
+      background: #fed7aa;
+    }
+
+    /* STEPS */
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    /* TEXTAREAS / OUTPUT */
+    pre {
+      background: #f2f2f2;
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .certificate-box {
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .code-output,
+    .form-output {
+      background: #f0f4f8;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #d0d8e8;
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .warn {
+      color: #7f1d1d;
+      background: #fee2e2;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #fecaca;
+    }
+
+    .success {
+      color: #064e3b;
+      background: #d1fae5;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      border: 1px solid #a7f3d0;
+    }
+
+
+    .env-hint {
+      font-size: 12px;
+      color: #0b3d91;
+      background: #e1efff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      margin-top: 6px;
+      display: inline-block;
+    }
+
+    .hint-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #0b3d91;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      margin-left: 6px;
+      white-space: nowrap;
+    }
+
+    /* PEM BOXES */
+    .pem-tight {
+      min-height: unset !important;
+      height: auto;
+      line-height: 1.25;
+      white-space: pre;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 8px 10px;
+      background: #fafafa;
+      border: 1px solid #dddddd;
+      border-radius: 8px;
+    }
+
+    /* SIGNER FILES ROWS */
+    .signer-files {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .signer-files input {
+      max-width: 320px;
+      width: 100%;
+    }
+
+    /* OTHER SMALL HELPERS */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .dropdown-download {
+      margin-top: 10px;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    /* ALERTS */
+    .alert-info,
+    .alert-success,
+    .alert-danger {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .alert-info {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      color: #1d4ed8;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      border-left: 4px solid #16a34a;
+      color: #065f46;
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      border-left: 4px solid #dc2626;
+      color: #b91c1c;
+    }
+
+    /* DSC PROGRESS BAR */
+    .dsc-progress-wrapper {
+      max-width: 1100px;
+      margin: 24px auto 0 auto;
+      background: #ffffff;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .dsc-progress-inner {
+      padding: 18px 32px 10px 32px;
+    }
+
+    .dsc-progress {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .dsc-progress-step {
+      position: relative;
+      flex: 1;
+      text-align: center;
+    }
+
+    .dsc-progress-step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      right: -50%;
+      height: 3px;
+      background: #e5e7eb;
+      z-index: 0;
+    }
+
+    .dsc-progress-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 2px solid #d1d5db;
+      background: #f3f4f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px auto;
+      font-weight: 600;
+      font-size: 14px;
+      color: #00477d;
+      position: relative;
+      z-index: 1;
+    }
+
+    .dsc-progress-label {
+      font-size: 13px;
+      color: #6b7280;
+      white-space: nowrap;
+    }
+
+    .dsc-progress-step.is-current .dsc-progress-circle {
+      background: #00477d;
+      border-color: #00477d;
+      color: #ffffff;
+    }
+
+    .dsc-progress-step.is-current .dsc-progress-label {
+      color: #00477d;
+      font-weight: 600;
+    }
+
+    /* contrast-safe completed state */
+    .dsc-progress-step.is-complete .dsc-progress-circle {
+      background: #bbf7d0;
+      /* light green */
+      border-color: #22c55e;
+      color: #166534;
+      /* dark green text */
+    }
+
+    .dsc-progress-step.is-complete .dsc-progress-circle::before {
+      content: "\2713";
+      font-size: 16px;
+    }
+
+    .dsc-progress-step.is-complete .dsc-progress-label {
+      color: #16a34a;
+      font-weight: 600;
+    }
+
+    .dsc-progress-step.is-complete::after {
+      background: #22c55e;
+    }
+
+    .dsc-progress-wrapper+.container {
+      margin-top: 0;
+      border-radius: 0 0 24px 24px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.25);
+    }
+
+    .dsc-progress-wrapper+.container .card {
+      margin: 0;
+      border-radius: 0 0 24px 24px;
+      box-shadow: none;
+    }
+
+    /* MEDIA QUERIES */
+    @media (max-width: 768px) {
+      .dsc-progress-inner {
+        padding-inline: 8px;
+      }
+
+      .dsc-progress-label {
+        font-size: 11px;
+      }
+
+      .navbar {
+        padding: 16px 20px;
+        flex-direction: column;
+        gap: 8px;
+      }
+    }
+
+
+    /* ---------------------- DN FIELD HELP (INFO TOOLTIP) ---------------------- */
+    .info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-left: 6px;
+      border-radius: 50%;
+      background: #0b3d91;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: help;
+      position: relative;
+      user-select: none;
+      line-height: 1;
+      border: 0;
+      padding: 0;
+    }
+
+    .info-icon:focus {
+      outline: 2px solid #ffcc00;
+      outline-offset: 2px;
+    }
+
+    .info-tooltip {
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 24px;
+      min-width: 240px;
+      max-width: 340px;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.35;
+      z-index: 9999;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.30);
+      white-space: normal;
+    }
+
+    .info-tooltip::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 6px 6px 6px;
+      border-style: solid;
+      border-color: transparent transparent #111827 transparent;
+    }
+
+    .info-icon:hover .info-tooltip,
+    .info-icon:focus .info-tooltip {
+      visibility: visible;
+      opacity: 1;
+    }
+  
+</style>
+
+  <!-- Global CSRF helper so child templates can use it safely -->
+  <script nonce="{{ g.nonce }}">
+    function getCsrfTokenFromMeta() {
+      var meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.getAttribute('content') : '';
+    }
+  </script>
+
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body data-dsc-step="{{ dsc_step|default(1) }}">
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- DSC progress bar (5 steps) -->
+  <div class="dsc-progress-wrapper">
+    <div class="dsc-progress-inner">
+      <div class="dsc-progress">
+        <div class="dsc-progress-step" data-step="1">
+          <div class="dsc-progress-circle">1</div>
+          <div class="dsc-progress-label" data-i18n="dsc.progress.step1">
+            Upload SCA
+          </div>
+        </div>
+        <div class="dsc-progress-step" data-step="2">
+          <div class="dsc-progress-circle">2</div>
+          <div class="dsc-progress-label" data-i18n="dsc.progress.step2">
+            DN details
+          </div>
+        </div>
+        <div class="dsc-progress-step" data-step="3">
+          <div class="dsc-progress-circle">3</div>
+          <div class="dsc-progress-label" data-i18n="dsc.progress.step3">
+            Download DSC
+          </div>
+        </div>
+        <div class="dsc-progress-step" data-step="4">
+          <div class="dsc-progress-circle">4</div>
+          <div class="dsc-progress-label" data-i18n="dsc.progress.step4">
+            Upload UP &amp; generate CMS
+          </div>
+        </div>
+        <div class="dsc-progress-step" data-step="5">
+          <div class="dsc-progress-circle">5</div>
+          <div class="dsc-progress-label" data-i18n="dsc.progress.step5">
+            Download bundle &amp; Next
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {% block content %}{% endblock %}
+
+
+  <script nonce="{{ g.nonce }}">
+    (function () {
+      var stepAttr = document.body.dataset.dscStep;
+      var current = Number.parseInt(stepAttr || '1', 10);
+      if (!Number.isFinite(current) || current < 1) {
+        current = 1;
+      }
+      globalThis.DSC_CURRENT_STEP = current;
+
+      var nodes = document.querySelectorAll('.dsc-progress-step');
+      nodes.forEach(function (node) {
+        var stepValue = node.dataset.step;
+        var n = Number.parseInt(stepValue || '', 10);
+        if (Number.isNaN(n)) {
+          return;
+        }
+        if (n < current) {
+          node.classList.add('is-complete');
+        } else if (n === current) {
+          node.classList.add('is-current');
+        }
+      });
+    })();
+  </script>
+
+
+  <script nonce="{{ g.nonce }}">
+    (function () {
+      // ----------------------------
+      // helpers used by DSC pages
+      // ----------------------------
+      globalThis.maskPemFirstLast = function (text) {
+        if (!text) return "";
+        var lines = String(text).trim().split(/\r?\n/);
+        if (lines.length <= 2) return String(text).trim();
+        return lines[0] + "\n******************\n" + lines[lines.length - 1];
+      };
+
+      globalThis.autosize = function (el) {
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.overflowY = "hidden";
+        el.style.height = String(el.scrollHeight) + "px";
+      };
+
+      globalThis.DSC_COPY_CACHE = globalThis.DSC_COPY_CACHE || Object.create(null);
+
+      globalThis.cacheCopyText = function (key, text) {
+        if (!key) return;
+        globalThis.DSC_COPY_CACHE[String(key)] = String(text || "");
+      };
+
+      globalThis.getCachedCopyText = function (key) {
+        if (!key) return "";
+        return globalThis.DSC_COPY_CACHE[String(key)] || "";
+      };
+
+      function getCsrfTokenFromMeta() {
+        var meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? (meta.getAttribute("content") || "") : "";
+      }
+
+      function buildCsrfHeaders() {
+        var headers = {};
+        var token = getCsrfTokenFromMeta();
+        if (token) { headers["X-CSRFToken"] = token; headers["X-CSRF-Token"] = token; }
+        return headers;
+      }
+
+      globalThis.safeWriteClipboard = async function (text) {
+        if (!text) throw new Error("Nothing to copy");
+
+        // Electron preload bridge (most reliable)
+        try {
+          if (globalThis.whoWizard && typeof globalThis.whoWizard.clipboardWriteText === "function") {
+            var r = globalThis.whoWizard.clipboardWriteText(String(text));
+            // Support both sync and async implementations
+            if (r && typeof r.then === "function") r = await r;
+            if (r && r.ok) return true;
+          }
+        } catch (e) { console.error(e); }
+
+
+
+        // Modern API
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+            await navigator.clipboard.writeText(String(text));
+            return true;
+          }
+        } catch (e) { console.error(e); }
+
+
+        // execCommand fallback (must run in click gesture)
+        var ta = document.createElement("textarea");
+        ta.value = String(text);
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+
+        var ok = document.execCommand("copy");
+        ta.remove();
+        if (!ok) throw new Error("execCommand copy failed");
+        return true;
+      };
+
+      async function handleCopyButtonClick(btn) {
+        var oldText = btn.textContent;
+
+        try {
+          // 1) Prefer cached (sync-safe)
+          var cacheKey = btn.dataset.cacheKey;
+          if (cacheKey && typeof globalThis.getCachedCopyText === "function") {
+            var cached = globalThis.getCachedCopyText(cacheKey);
+            if (cached) {
+              await globalThis.safeWriteClipboard(cached);
+              btn.textContent = "Copied!";
+              globalThis.setTimeout(function () { btn.textContent = oldText; }, 1200);
+              return;
+            }
+          }
+
+          // 2) Fallback: copy from selector
+          if (btn.dataset.copy) {
+            var sel = btn.dataset.copy;
+            var el = sel ? document.querySelector(sel) : null;
+            var txt = "";
+            if (el) {
+              if ("value" in el) txt = el.value;
+              else txt = el.textContent || "";
+            }
+            await globalThis.safeWriteClipboard(txt);
+            btn.textContent = "Copied!";
+            globalThis.setTimeout(function () { btn.textContent = oldText; }, 1200);
+            return;
+          }
+
+          // 3) Last fallback: fetch raw
+          if (btn.dataset.rawUrl) {
+            var resp = await fetch(btn.dataset.rawUrl, {
+              headers: buildCsrfHeaders(),
+              credentials: "same-origin",
+              cache: "no-store"
+            });
+            if (!resp.ok) throw new Error("raw fetch failed: " + resp.status);
+            var raw = await resp.text();
+            await globalThis.safeWriteClipboard(raw);
+            btn.textContent = "Copied!";
+            globalThis.setTimeout(function () { btn.textContent = oldText; }, 1200);
+            return;
+          }
+        } catch (e) {
+          btn.textContent = "Copy failed";
+          globalThis.setTimeout(function () { btn.textContent = oldText; }, 1200);
+        }
+      }
+
+      // Capture listener so buttons work even if nested handlers exist
+      document.addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-raw-url],[data-copy],[data-cache-key]");
+        if (!btn) return;
+        e.preventDefault();
+        void handleCopyButtonClick(btn);
+      }, true);
+    })();
+  </script>
+
+  <script nonce="{{ g.nonce }}">
+    (function () {
+      var actionHandlers = {
+        clearPemPassphrase: function () {
+          if (typeof clearPemPassphrase === "function") {
+            clearPemPassphrase();
+          }
+        },
+        savePemPassphrase: function () {
+          if (typeof savePemPassphrase === "function") {
+            savePemPassphrase();
+          }
+        },
+        nextStep: function (el) {
+          if (typeof nextStep !== "function") {
+            return;
+          }
+          var rawArg = el.dataset.arg;
+          var arg = rawArg ? Number.parseInt(rawArg, 10) : undefined;
+          nextStep(arg);
+        },
+        addCertificate: function () {
+          if (typeof addCertificate === "function") {
+            addCertificate();
+          }
+        },
+        generateCerts: function () {
+          if (typeof generateCerts === "function") {
+            generateCerts();
+          }
+        },
+        setBusy: function (el) {
+          if (typeof setBusy !== "function") {
+            return;
+          }
+          var label = el.dataset.label || "Working...";
+          setBusy(el, label);
+        },
+        toggleSignerPass: function (el) {
+          var wrap = el.closest(".pass-wrap");
+          if (!wrap) {
+            return;
+          }
+          var input = wrap.querySelector(".signer-key-pass");
+          if (!input) {
+            return;
+          }
+          input.type = input.type === "password" ? "text" : "password";
+        },
+        removeParent: function (el) {
+          if (el.parentElement) {
+            el.parentElement.remove();
+          }
+        },
+        copyFromBase64: function (el) {
+          if (typeof copyFromBase64 !== "function") {
+            return;
+          }
+          var b64 = el.dataset.b;
+          copyFromBase64(b64);
+        },
+        downloadFromBase64: function (el) {
+          if (typeof downloadFromBase64 !== "function") {
+            return;
+          }
+          var name = el.dataset.name || "download.txt";
+          var b64 = el.dataset.b;
+          downloadFromBase64(name, b64);
+        },
+        validateUP: function () {
+          if (typeof validateUP === "function") {
+            validateUP();
+          }
+        },
+        clearFileInput: function (el) {
+          if (typeof clearFileInput !== "function") {
+            return;
+          }
+          var target = el.dataset.target;
+          clearFileInput(target);
+        },
+        closeGpgModal: function () {
+          if (typeof closeGpgModal === "function") {
+            closeGpgModal();
+          }
+        }
+      };
+
+      document.addEventListener("click", function (ev) {
+        var el = ev.target.closest("[data-nav],[data-click]");
+        if (!el) {
+          return;
+        }
+
+        var navTarget = el.dataset.nav;
+        if (navTarget) {
+          globalThis.location.href = navTarget;
+          return;
+        }
+
+        var action = el.dataset.click;
+        if (!action) {
+          return;
+        }
+
+        var handler = actionHandlers[action];
+        if (!handler) {
+          return;
+        }
+
+        handler(el);
+      }, true);
+    })();
+  </script>
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+</body>
+
+</html>

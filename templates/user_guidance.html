@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WHO Onboarding Wizard - User Guidance</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --who-blue: #00477d;
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --text: #1f2937;
+      --muted: #6b7280;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+      --soft-blue: #e9f2fb;
+      --ok: #0f766e;
+      --warn: #92400e;
+      --guide-scale: 0.85;
+    }
+
+    .zoom-controls {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 6px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      z-index: 10000;
+    }
+
+    .zoom-controls button {
+      margin: 0 4px;
+      padding: 6px 10px;
+      cursor: pointer;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: var(--text);
+      zoom: var(--guide-scale);
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, .95);
+      padding: 20px 32px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, .1);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--who-blue);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn,
+    .lang-select {
+      color: var(--who-blue);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, .15);
+      background: rgba(255, 255, 255, .9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .06);
+      transition: all .25s ease;
+      cursor: pointer;
+      font-size: 15px;
+    }
+
+    .nav-btn:hover,
+    .lang-select:hover {
+      background: var(--who-blue);
+      color: #fff;
+    }
+
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+    }
+
+    .hero,
+    .section,
+    .toc a {
+      background: var(--bg-card);
+      box-shadow: var(--shadow);
+    }
+
+    .hero {
+      border-radius: 24px;
+      padding: 30px;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--who-blue);
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 920px;
+    }
+
+    .toc {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .toc a {
+      text-decoration: none;
+      color: var(--who-blue);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-weight: 700;
+    }
+
+    .section {
+      border-radius: 20px;
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 22px 24px;
+      border-bottom: 1px solid #e5e7eb;
+      background: #fcfdff;
+    }
+
+    .section-head h2 {
+      font-size: 26px;
+      color: var(--who-blue);
+      margin-bottom: 6px;
+    }
+
+    .section-head p {
+      color: var(--muted);
+    }
+
+    details {
+      border-top: 1px solid #eef2f7;
+    }
+
+    details:first-of-type {
+      border-top: none;
+    }
+
+    summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 24px;
+      font-weight: 700;
+      background: #fff;
+      position: relative;
+      padding-right: 60px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: "+";
+      position: absolute;
+      right: 24px;
+      top: 14px;
+      font-size: 26px;
+      color: var(--who-blue);
+    }
+
+    details[open] summary {
+      background: var(--soft-blue);
+    }
+
+    details[open] summary::after {
+      content: "–";
+    }
+
+    .content {
+      padding: 0 24px 24px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #e8f1fb;
+      color: var(--who-blue);
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+      margin-top: 10px;
+    }
+
+    .hint {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border-left: 4px solid var(--who-blue);
+    }
+
+    .hint.ok {
+      border-left-color: var(--ok);
+    }
+
+    .hint.warn {
+      border-left-color: var(--warn);
+    }
+
+    .steps {
+      margin: 12px 0 0 20px;
+    }
+
+    .steps li {
+      margin: 8px 0;
+    }
+
+    .subgrid,
+    .image-grid,
+    .guided-flow {
+      display: block;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .guided-flow,
+    .image-grid {
+      max-width: 100%;
+    }
+
+    .flow-block {
+      margin-bottom: 20px;
+    }
+
+    .flow-block .subcard {
+      margin-bottom: 12px;
+    }
+
+    .subcard,
+    .image-card {
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      background: #fff;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .subcard {
+      padding: 18px;
+    }
+
+    .subcard h4 {
+      color: var(--who-blue);
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .image-frame {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: #fbfdff;
+    }
+
+    .image-frame img {
+      width: auto;
+      height: auto;
+      max-width: 90%;
+      max-height: none;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .image-placeholder {
+      width: 100%;
+      height: 100%;
+      border: 2px dashed #c7d2fe;
+      border-radius: 14px;
+      background: #f8fbff;
+      color: var(--muted);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+      font-size: 14px;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .image-placeholder code {
+      background: #eef2ff;
+      color: var(--who-blue);
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .caption {
+      padding: 12px 14px;
+      font-size: 16px;
+      color: var(--muted);
+      background: #fff;
+      border-top: 1px solid #e5e7eb;
+      line-height: 1.5;
+    }
+
+    .code {
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 12px;
+      padding: 14px;
+      overflow: auto;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+
+    @media (max-width: 900px) {
+      .image-frame img {
+        max-width: 100%;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff !important;
+        padding: 0;
+        zoom: 1 !important;
+      }
+
+      .navbar,
+      .toc {
+        display: none !important;
+      }
+
+      .hero,
+      .section {
+        box-shadow: none !important;
+        border: 1px solid #ddd;
+      }
+
+      details {
+        break-inside: avoid;
+      }
+
+      .content {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+    <div class="navbar-right">
+      <a href="/" class="nav-btn" data-i18n="nav.home">Home</a>
+      <select class="lang-select" id="language-select" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1 data-i18n="manual.hero.title">WHO Onboarding Wizard - User Guidance</h1>
+      <p data-i18n="manual.hero.subtitle">This page explains the complete application flow step by step so users can
+        understand every option, see the matching screens, and operate the application confidently.</p>
+    </div>
+
+    <div class="toc">
+      <a href="#home" data-i18n="manual.toc.home">Home</a>
+      <a href="#onboarding" data-i18n="manual.toc.onboarding">Onboarding</a>
+      <a href="#post" data-i18n="manual.toc.post">Post-Onboarding</a>
+      <a href="#troubleshooting" data-i18n="manual.toc.troubleshooting">Troubleshooting</a>
+    </div>
+
+    <section class="section" id="home">
+      <div class="section-head">
+        <h2 data-i18n="manual.home.title">1. Home</h2>
+        <p data-i18n="manual.home.desc">Start here when you open the application.</p>
+      </div>
+      <details>
+        <summary data-i18n="manual.home.sees.title">What user sees on the Home</summary>
+        <div class="content">
+          <span class="pill" data-i18n="manual.home.pill.onboarding">Option 1: Onboarding</span>
+          <span class="pill" data-i18n="manual.home.pill.post">Option 2: Post-Onboarding</span>
+          <span class="pill" data-i18n="manual.home.pill.help">Option 3: Help → User Guidance</span>
+          <div class="hint ok" data-i18n="manual.home.hint">If the user has any doubt, they can open Help → User
+            Guidance, read the instructions, and then return to the application home page.</div>
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame">
+                <img src="{{ url_for('static', filename='manual/home-page.png') }}" alt="Home"
+                  data-fallback="static/manual/home-page.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.home">Add home page screenshot here later</div>
+                  <code>static/manual/home-page.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.home">Home page with Onboarding and Post-Onboarding options
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="section" id="onboarding">
+      <div class="section-head">
+        <h2 data-i18n="manual.onboarding.title">2. Onboarding</h2>
+        <p data-i18n="manual.onboarding.desc">This section explains every onboarding step, the available options, and
+          the related screens.</p>
+      </div>
+
+      <details>
+        <summary data-i18n="manual.onboarding.repo.title">Step 1 - Repository Setup</summary>
+        <div class="content">
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/repository-page.png') }}"
+                  alt="Repository Page" data-fallback="static/manual/repository-page.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.repoPage">Add repository setup page screenshot later</div>
+                  <code>static/manual/repository-page.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.repoPage">Repository setup page</div>
+            </div>
+          </div>
+          <div class="guided-flow">
+            <div class="flow-block">
+              <div class="subcard">
+                <h4 data-i18n="manual.onboarding.repo.existing.title">Option A - Use Existing Repository</h4>
+                <ol class="steps">
+                  <li data-i18n="manual.onboarding.repo.existing.1">Choose Existing Repository.</li>
+                  <li data-i18n="manual.onboarding.repo.existing.2">Enter the GitHub repository URL.</li>
+                  <li data-i18n="manual.onboarding.repo.existing.3">Provide the GitHub token if required.</li>
+                  <li data-i18n="manual.onboarding.repo.existing.4">Verify owner and repository details.</li>
+                  <li data-i18n="manual.onboarding.repo.existing.5">Save and continue to the next step.</li>
+                </ol>
+              </div>
+              <div class="image-card">
+                <div class="image-frame"><img src="{{ url_for('static', filename='manual/existing-repository.png') }}"
+                    alt="Existing Repository" data-fallback="static/manual/existing-repository.png">
+                  <div class="image-placeholder">
+                    <div data-i18n="manual.placeholder.repoExisting">Add existing repository option screenshot later
+                    </div>
+                    <code>static/manual/existing-repository.png</code>
+                  </div>
+                </div>
+                <div class="caption" data-i18n="manual.images.repoExisting">Existing repository option</div>
+              </div>
+            </div>
+            <div class="flow-block">
+              <div class="subcard">
+                <h4 data-i18n="manual.onboarding.repo.create.title">Option B - Create Repository</h4>
+                <ol class="steps">
+                  <li data-i18n="manual.onboarding.repo.create.1">Choose Create Repository.</li>
+                  <li data-i18n="manual.onboarding.repo.create.2">Enter the required GitHub token.</li>
+                  <li data-i18n="manual.onboarding.repo.create.3">Confirm environment details.</li>
+                  <li data-i18n="manual.onboarding.repo.create.4">Allow the application to create the repository.</li>
+                  <li data-i18n="manual.onboarding.repo.create.5">Review the created repository and continue.</li>
+                </ol>
+              </div>
+              <div class="image-card">
+                <div class="image-frame"><img src="{{ url_for('static', filename='manual/create-repository.png') }}"
+                    alt="Create Repository" data-fallback="static/manual/create-repository.png">
+                  <div class="image-placeholder">
+                    <div data-i18n="manual.placeholder.repoCreate">Add create repository option screenshot later</div>
+                    <code>static/manual/create-repository.png</code>
+                  </div>
+                </div>
+                <div class="caption" data-i18n="manual.images.repoCreate">Create repository option</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="manual.onboarding.gpg.title">Step 2 - GPG / Local Signing</summary>
+        <div class="content">
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/gpg-step-main.png') }}"
+                  alt="GPG Main" data-fallback="static/manual/gpg-step-main.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.gpgMain">Add GPG main step screenshot later</div>
+                  <code>static/manual/gpg-step-main.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.gpgMain">GPG step main page</div>
+            </div>
+          </div>
+          <div class="guided-flow">
+            <div class="flow-block">
+              <div class="subcard">
+                <h4 data-i18n="manual.onboarding.gpg.existing.title">Option A - Upload Existing GPG Key</h4>
+                <ol class="steps">
+                  <li data-i18n="manual.onboarding.gpg.existing.1">Select the existing GPG private key file.</li>
+                  <li data-i18n="manual.onboarding.gpg.existing.2">Provide passphrase if the key is protected.</li>
+                  <li data-i18n="manual.onboarding.gpg.existing.3">Extract and verify the public key details.</li>
+                  <li data-i18n="manual.onboarding.gpg.existing.4">Confirm the fingerprint and continue.</li>
+                </ol>
+              </div>
+              <div class="image-card">
+                <div class="image-frame"><img src="{{ url_for('static', filename='manual/gpg-upload-existing.png') }}"
+                    alt="GPG Existing" data-fallback="static/manual/gpg-upload-existing.png">
+                  <div class="image-placeholder">
+                    <div data-i18n="manual.placeholder.gpgExisting">Add existing GPG upload screenshot later</div>
+                    <code>static/manual/gpg-upload-existing.png</code>
+                  </div>
+                </div>
+                <div class="caption" data-i18n="manual.images.gpgExisting">Upload existing GPG key</div>
+              </div>
+            </div>
+            <div class="flow-block">
+              <div class="subcard">
+                <h4 data-i18n="manual.onboarding.gpg.new.title">Option B - Generate New GPG Key</h4>
+                <ol class="steps">
+                  <li data-i18n="manual.onboarding.gpg.new.1">Enter the user name and email.</li>
+                  <li data-i18n="manual.onboarding.gpg.new.2">Choose algorithm and key size.</li>
+                  <li data-i18n="manual.onboarding.gpg.new.3">Generate the key pair.</li>
+                  <li data-i18n="manual.onboarding.gpg.new.4">Review the generated fingerprint and continue.</li>
+                </ol>
+              </div>
+              <div class="image-card">
+                <div class="image-frame"><img src="{{ url_for('static', filename='manual/gpg-generate-new.png') }}"
+                    alt="GPG New" data-fallback="static/manual/gpg-generate-new.png">
+                  <div class="image-placeholder">
+                    <div data-i18n="manual.placeholder.gpgNew">Add generate new GPG key screenshot later</div>
+                    <code>static/manual/gpg-generate-new.png</code>
+                  </div>
+                </div>
+                <div class="caption" data-i18n="manual.images.gpgNew">Generate new GPG key</div>
+              </div>
+            </div>
+            <div class="flow-block">
+              <div class="subcard">
+                <h4 data-i18n="manual.onboarding.gpg.local.title">Configure Local Signing</h4>
+                <ol class="steps">
+                  <li data-i18n="manual.onboarding.gpg.local.1">Click Configure Local Signing.</li>
+                  <li data-i18n="manual.onboarding.gpg.local.2">Verify that the identity and signing status are correct.
+                  </li>
+                  <li data-i18n="manual.onboarding.gpg.local.3">Continue once the status is successful.</li>
+                </ol>
+              </div>
+              <div class="image-card">
+                <div class="image-frame"><img src="{{ url_for('static', filename='manual/gpg-local-signing.png') }}"
+                    alt="GPG Local" data-fallback="static/manual/gpg-local-signing.png">
+                  <div class="image-placeholder">
+                    <div data-i18n="manual.placeholder.gpgLocal">Add local signing screenshot later</div>
+                    <code>static/manual/gpg-local-signing.png</code>
+                  </div>
+                </div>
+                <div class="caption" data-i18n="manual.images.gpgLocal">Configure local signing</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="manual.onboarding.cert.title">Step 3 - Certificate / Artifact Generation</summary>
+        <div class="content">
+          <ol class="steps">
+            <li data-i18n="manual.onboarding.cert.1">Fill the required subject, environment, and domain details.</li>
+            <li data-i18n="manual.onboarding.cert.2">Choose the correct generation options for the required output.</li>
+            <li data-i18n="manual.onboarding.cert.3">Generate the certificate or artifact files.</li>
+            <li data-i18n="manual.onboarding.cert.4">Review the generated output before continuing.</li>
+          </ol>
+          <div class="hint warn" data-i18n="manual.onboarding.cert.hint">Verify the values carefully before generation
+            because these files are used in later onboarding or trust steps.</div>
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/certificate-generation.png') }}"
+                  alt="Certificate Generation" data-fallback="static/manual/certificate-generation.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.certGen">Add certificate generation page screenshot later</div>
+                  <code>static/manual/certificate-generation.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.certGen">Certificate / artifact generation page</div>
+            </div>
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/certificate-output.png') }}"
+                  alt="Certificate Output" data-fallback="static/manual/certificate-output.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.certOutput">Add generated output screenshot later</div>
+                  <code>static/manual/certificate-output.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.certOutput">Generated certificate / artifact output</div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="manual.onboarding.gitpush.title">Step 4 - Git Push</summary>
+        <div class="content">
+          <ol class="steps">
+            <li data-i18n="manual.onboarding.gitpush.1">Review repository, branch, and generated content.</li>
+            <li data-i18n="manual.onboarding.gitpush.2">Verify authentication and signing status.</li>
+            <li data-i18n="manual.onboarding.gitpush.3">Trigger Git Push from the application.</li>
+            <li data-i18n="manual.onboarding.gitpush.4">Confirm that the push completes successfully.</li>
+          </ol>
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/gitpush-page.png') }}"
+                  alt="Git Push" data-fallback="static/manual/gitpush-page.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.gitpush">Add Git Push page screenshot later</div>
+                  <code>static/manual/gitpush-page.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.gitpush">Git Push page</div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="manual.onboarding.request.title">Step 5 - Onboarding Request</summary>
+        <div class="content">
+          <ol class="steps">
+            <li data-i18n="manual.onboarding.request.1">Open the onboarding request page.</li>
+            <li data-i18n="manual.onboarding.request.2">Review the email draft content.</li>
+            <li data-i18n="manual.onboarding.request.3">Check Environment, domain, and repository values.</li>
+            <li data-i18n="manual.onboarding.request.4">Create the draft email file.</li>
+            <li data-i18n="manual.onboarding.request.5">Send it using the required mail process.</li>
+          </ol>
+          <div class="code">Environment: DEV
+            domain: DCC
+            repo: https://github.com/owner/repository</div>
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/onboarding-request-page.png') }}"
+                  alt="Request Page" data-fallback="static/manual/onboarding-request-page.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.requestPage">Add onboarding request page screenshot later</div>
+                  <code>static/manual/onboarding-request-page.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.requestPage">Onboarding request page</div>
+            </div>
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/request-email-preview.png') }}"
+                  alt="Request Mail" data-fallback="static/manual/request-email-preview.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.requestMail">Add onboarding email preview screenshot later</div>
+                  <code>static/manual/request-email-preview.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.requestMail">Onboarding request email preview</div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="section" id="post">
+      <div class="section-head">
+        <h2 data-i18n="manual.post.title">3. Post-Onboarding</h2>
+        <p data-i18n="manual.post.desc">This section explains the activities available after onboarding is complete.</p>
+      </div>
+
+      <details>
+        <summary data-i18n="manual.post.dsc.title">Option A - DSC Wizard</summary>
+        <div class="content">
+          <ol class="steps">
+            <li data-i18n="manual.post.dsc.1">Open DSC Wizard.</li>
+            <li data-i18n="manual.post.dsc.2">Upload the SCA certificate and key.</li>
+            <li data-i18n="manual.post.dsc.3">Validate the SCA successfully.</li>
+            <li data-i18n="manual.post.dsc.4">Continue through the remaining DSC steps.</li>
+          </ol>
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/dsc-wizard-step1.png') }}"
+                  alt="DSC Step 1" data-fallback="static/manual/dsc-wizard-step1.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.dscStep1">Add DSC Wizard step 1 screenshot later</div>
+                  <code>static/manual/dsc-wizard-step1.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.dscStep1">DSC Wizard Step 1</div>
+            </div>
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/dsc-wizard-result.png') }}"
+                  alt="DSC Result" data-fallback="static/manual/dsc-wizard-result.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.dscResult">Add DSC Wizard validation result screenshot later</div>
+                  <code>static/manual/dsc-wizard-result.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.dscResult">DSC Wizard validation result</div>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details>
+        <summary data-i18n="manual.post.upload.title">Option B - Upload DSC</summary>
+        <div class="content">
+          <ol class="steps">
+            <li data-i18n="manual.post.upload.1">Open the Upload DSC page.</li>
+            <li data-i18n="manual.post.upload.2">Select the correct environment.</li>
+            <li data-i18n="manual.post.upload.3">Choose Check, Upload, or Delete as needed.</li>
+            <li data-i18n="manual.post.upload.4">Provide the required certificate or key data.</li>
+            <li data-i18n="manual.post.upload.5">Review the response carefully.</li>
+          </ol>
+          <div class="image-grid">
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/upload-dsc-page.png') }}"
+                  alt="Check DSC" data-fallback="static/manual/upload-dsc-check.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.uploadCheck">Add check DSC screenshot later</div>
+                  <code>static/manual/upload-dsc-check.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.uploadCheck">Check DSC status</div>
+            </div>
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/upload-dsc-check.png') }}"
+                  alt="Upload DSC" data-fallback="static/manual/upload-dsc-page.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.uploadDsc">Add Upload DSC page screenshot later</div>
+                  <code>static/manual/upload-dsc-page.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.uploadDsc">Upload DSC page</div>
+            </div>
+            <div class="image-card">
+              <div class="image-frame"><img src="{{ url_for('static', filename='manual/upload-dsc-delete.png') }}"
+                  alt="Delete DSC" data-fallback="static/manual/upload-dsc-delete.png">
+                <div class="image-placeholder">
+                  <div data-i18n="manual.placeholder.uploadDelete">Add delete DSC screenshot later</div>
+                  <code>static/manual/upload-dsc-delete.png</code>
+                </div>
+              </div>
+              <div class="caption" data-i18n="manual.images.uploadDelete">Delete DSC option</div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <section class="section" id="troubleshooting">
+      <div class="section-head">
+        <h2 data-i18n="manual.trouble.title">4. Troubleshooting</h2>
+        <p data-i18n="manual.trouble.desc">Quick help for common user doubts.</p>
+      </div>
+      <details>
+        <summary data-i18n="manual.trouble.repo.title">Repository issues</summary>
+        <div class="content">
+          <ul class="steps">
+            <li data-i18n="manual.trouble.repo.1">Check whether the GitHub token is valid.</li>
+            <li data-i18n="manual.trouble.repo.2">Verify the repository URL format.</li>
+            <li data-i18n="manual.trouble.repo.3">Confirm owner and repository access permissions.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary data-i18n="manual.trouble.gpg.title">GPG issues</summary>
+        <div class="content">
+          <ul class="steps">
+            <li data-i18n="manual.trouble.gpg.1">Check the passphrase carefully.</li>
+            <li data-i18n="manual.trouble.gpg.2">Verify that the uploaded file is the correct secret key file.</li>
+            <li data-i18n="manual.trouble.gpg.3">Ensure the extracted fingerprint matches the expected value.</li>
+          </ul>
+        </div>
+      </details>
+      <details>
+        <summary data-i18n="manual.trouble.general.title">Application issues</summary>
+        <div class="content">
+          <ul class="steps">
+            <li data-i18n="manual.trouble.general.1">If something fails, return to the Home page and retry the correct
+              step.</li>
+            <li data-i18n="manual.trouble.general.2">If the application closes unexpectedly, reopen it and continue from
+              the relevant step.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/user_guidance.js') }}"></script>
+</body>
+
+</html>

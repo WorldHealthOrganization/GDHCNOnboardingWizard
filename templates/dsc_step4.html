@@ -1,0 +1,11 @@
+{% extends "dsc_base.html" %}
+
+{% block content %}
+<h2 style="margin-top:0" data-i18n="dsc.step4manage.title">Step 4: Manage Key Material</h2>
+<p data-i18n="dsc.step4manage.desc">Review or adjust your generated key material before pushing to GitHub.</p>
+<div style="margin-top:20px; display:flex; gap:10px;">
+  <a href="{{ url_for('dsc.dsc_step3') }}" class="btn" data-i18n="dsc.btn.back_step">Back</a>
+  <a href="{{ url_for('dsc.dsc_step5') }}" class="btn btn-primary" data-i18n="dsc.step2_view.btn_next">Next</a>
+  <a href="{{ url_for('dsc.dsc_home') }}" class="btn btn-secondary" data-i18n="nav.home">Home</a>
+</div>
+{% endblock %}

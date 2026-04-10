@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>GPG Key Generator - Step 1</title>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <meta content="{{ csrf }}" name="csrf-token" />
+  
+
+  <link rel="stylesheet" href="/static/css/wizard_status.css"/>
+<script src="/static/js/wizard_status.js" defer></script>
+
+<style>
+    /* ---------------------- THEME BASE STYLES ---------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+      color: #f9fafb;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 22px;
+      color: #00477d;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      display: inline-block;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, 0.15);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    /* CONTAINER / CARD */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 28px 28px 24px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.5);
+    }
+
+    .wizard-header {
+      padding-bottom: 18px;
+      border-bottom: 1px solid #e5e7eb;
+      margin-bottom: 18px;
+    }
+
+    .badge-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .wizard-title {
+      margin-top: 10px;
+      font-size: 26px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 14px;
+      color: #4b5563;
+    }
+
+    .alert-info {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #e8f0ff;
+      border-left: 4px solid #3367d6;
+      font-size: 13px;
+      color: #1f3b75;
+    }
+
+    .section {
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 18px 18px 16px;
+      margin-top: 18px;
+      background: #f9fbff;
+      width: 100%;
+    }
+
+    .section label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .section select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d5dbea;
+      border-radius: 8px;
+      font: inherit;
+      background: #ffffff;
+    }
+
+    .section-helper {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 6px;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* BUTTONS */
+    .btn {
+      background: linear-gradient(135deg, #00477d, #0062c7);
+      color: #fff;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      min-width: 110px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+      transition: background 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+
+    .btn:hover:enabled {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 24px rgba(15, 23, 42, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #114d8b;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.15);
+    }
+
+    .btn-secondary:hover {
+      background: #eff6ff;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 16px;
+      }
+
+      .navbar {
+        padding: 16px 20px;
+        margin: -16px -16px 16px -16px;
+      }
+
+      .wizard-container {
+        padding: 22px 18px 18px;
+      }
+
+      .wizard-title {
+        font-size: 22px;
+      }
+
+      .section {
+        width: 100%;
+      }
+
+      .actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+
+      .btn,
+      .btn-secondary {
+        width: 100%;
+        justify-content: center;
+        text-align: center;
+      }
+    }
+
+    /* ==================== STEPPER PROGRESS INDICATOR (5 STEPS) ==================== */
+    .stepper-container {
+      margin: 20px 0 30px;
+      padding: 20px 0;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 3px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #374151;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 3;
+    }
+
+    .step-item.active .step-circle {
+      background: linear-gradient(135deg, #0b3d91, #1e5bb8);
+      border-color: #0b3d91;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(11, 61, 145, 0.4);
+      transform: scale(1.15);
+    }
+
+    .step-item.completed .step-circle {
+      background: linear-gradient(135deg, #bbf7d0, #86efac);
+      border-color: #16a34a;
+      color: #052e16;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+    }
+
+    .step-item.completed .step-circle::after {
+      content: '✓';
+      position: absolute;
+      font-size: 24px;
+      color: #052e16;
+      font-weight: bold;
+    }
+
+    .step-label {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-align: center;
+      max-width: 100px;
+      line-height: 1.3;
+    }
+
+    .step-item.active .step-label {
+      color: #0b3d91;
+      font-weight: 700;
+    }
+
+    .step-item.completed .step-label {
+      color: #22c55e;
+    }
+
+    .step-line {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .step-progress {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      z-index: 1;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* INFO BOX STYLES */
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 12px 16px;
+      margin: 16px 0;
+      border-radius: 6px;
+    }
+
+    .info-box-title {
+      color: #1976d2;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .info-box-text {
+      color: #0d47a1;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+
+      .step-label {
+        font-size: 10px;
+        max-width: 75px;
+      }
+
+      .step-line {
+        top: 20px;
+      }
+
+      .step-progress {
+        top: 20px;
+      }
+    }
+  
+</style>
+
+<link rel="stylesheet" href="/static/css/transparency.css"/>
+<script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+    <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  {% include "_wizard_status.html" %}
+<div class="container">
+    <div class="wizard-container">
+
+      <!-- STEPPER PROGRESS INDICATOR (5 STEPS) -->
+      <div class="stepper-container">
+        <div class="stepper">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress"></div>
+
+          <div class="step-item active" id="stepper-step1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Choose Key</div>
+          </div>
+
+          <div class="step-item " id="stepper-step2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Generate Key</div>
+          </div>
+
+          <div class="step-item " id="stepper-step3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Download Keys</div>
+          </div>
+
+          <div class="step-item " id="stepper-step4">
+            <div class="step-circle">4</div>
+            <div class="step-label">Sign & Configure</div>
+          </div>
+
+          <div class="step-item " id="stepper-step5">
+            <div class="step-circle">5</div>
+            <div class="step-label">Key Material</div>
+          </div>
+
+        </div>
+      </div>
+
+
+
+      <!-- Info Box -->
+      <div class="info-box">
+        <div class="info-box-title">📋 Getting Started</div>
+        <p class="info-box-text">
+          Select whether you want to <strong>generate a new GPG key</strong> or <strong>upload an existing key</strong>.
+          This key will be used to sign your commits and verify your identity.
+        </p>
+      </div>
+
+      <h1 class="wizard-title" data-i18n="gpg.step1.title">Step 1: GPG keys</h1>
+      <p class="subtitle" data-i18n="gpg.step1.subtitle">
+        Choose whether to upload an existing private key or generate a new keypair for this machine.
+      </p>
+      <div class="alert-info" data-i18n="gpg.step1.alert">
+        You must complete this step before generating key material (Step 2) and pushing your onboarding folder (Step 3).
+      </div>
+    </div>
+
+    <div class="section">
+      <label for="mode" data-i18n="gpg.step1.choose_flow">Choose flow</label>
+      <select id="mode">
+        <option data-i18n="gpg.step1.option_select" value="">-- Select --</option>
+        <option data-i18n="gpg.step1.option_existing" value="existing">Existing key (upload)</option>
+        <option data-i18n="gpg.step1.option_new" value="new">New key (generate)</option>
+      </select>
+      <p class="section-helper" data-i18n="gpg.step1.helper">
+        If you already have a GPG key used for signing commits, choose "Existing key".
+        Otherwise choose "New key" and the wizard will generate one for you.
+      </p>
+    </div>
+<div class="actions">
+        <button class="btn btn-secondary" id="back-gpg1" type="button" data-nav="/repo"
+          data-i18n="gpg.step1.back">
+          ← Back
+        </button>
+        <button class="btn" data-i18n="gpg.common.next" disabled id="next">
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <script nonce="{{ g.nonce }}">
+    // Step 2 (GPG key) – choose flow and continue
+    (function(){
+      const back = document.getElementById('back-gpg1');
+      const next = document.getElementById('next');
+      const mode = document.getElementById('mode');
+
+      function updateNext(){
+        const v = (mode && mode.value) ? mode.value : '';
+        next.disabled = !(v === 'existing' || v === 'new');
+      }
+
+      if (back) {
+        back.addEventListener('click', function(){
+          const nav = back.getAttribute('data-nav') || '/repo';
+          location.href = nav;
+        });
+      }
+
+      if (mode) {
+        mode.addEventListener('change', updateNext);
+      }
+
+      if (next) {
+        next.addEventListener('click', function(){
+          const v = (mode && mode.value) ? mode.value : '';
+          if (v === 'existing') location.href = '/gpg/step2/existing';
+          if (v === 'new') location.href = '/gpg/step2/new';
+        });
+      }
+
+      updateNext();
+    })();
+  </script>
+<script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+  <script nonce="{{ g.nonce }}">
+    // Initialize stepper progress
+    document.addEventListener('DOMContentLoaded', function () {
+      const progressBar = document.getElementById('stepProgress');
+      if (progressBar) {
+        setTimeout(() => {
+          progressBar.style.width = '0.0%';
+        }, 100);
+      }
+    });
+  </script>
+
+  <script nonce="{{ g.nonce }}">
+    const clickHandlers = {
+      clearPemPassphrase: function (el) {
+        if (typeof clearPemPassphrase === 'function') {
+          clearPemPassphrase();
+        }
+      },
+      savePemPassphrase: function (el) {
+        if (typeof savePemPassphrase === 'function') {
+          savePemPassphrase();
+        }
+      },
+      nextStep: function (el) {
+        if (typeof nextStep === 'function') {
+          var arg = el.dataset.arg;
+          nextStep(arg ? Number.parseInt(arg, 10) : undefined);
+        }
+      },
+      addCertificate: function (el) {
+        if (typeof addCertificate === 'function') {
+          addCertificate();
+        }
+      },
+      generateCerts: function (el) {
+        if (typeof generateCerts === 'function') {
+          generateCerts();
+        }
+      },
+      setBusy: function (el) {
+        if (typeof setBusy === 'function') {
+          var label = el.dataset.label || 'Working...';
+          setBusy(el, label);
+        }
+      },
+      toggleSignerPass: function (el) {
+        var wrap = el.closest('.pass-wrap');
+        if (!wrap) return;
+        var input = wrap.querySelector('.signer-key-pass');
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+      },
+      removeParent: function (el) {
+        if (el.parentElement) {
+          el.parentElement.remove();
+        }
+      },
+      copyFromBase64: function (el) {
+        if (typeof copyFromBase64 === 'function') {
+          var b = el.dataset.b;
+          if (b) {
+            copyFromBase64(b);
+          }
+        }
+      },
+      downloadFromBase64: function (el) {
+        if (typeof downloadFromBase64 === 'function') {
+          var name = el.dataset.name || 'download.txt';
+          var b64 = el.dataset.b;
+          if (b64) {
+            downloadFromBase64(name, b64);
+          }
+        }
+      },
+      validateUP: function (el) {
+        if (typeof validateUP === 'function') {
+          validateUP();
+        }
+      },
+      clearFileInput: function (el) {
+        if (typeof clearFileInput === 'function') {
+          var target = el.dataset.target;
+          clearFileInput(target);
+        }
+      },
+      closeGpgModal: function (el) {
+        if (typeof closeGpgModal === 'function') {
+          closeGpgModal();
+        }
+      }
+    };
+
+    document.addEventListener('click', function (ev) {
+      var el = ev.target.closest('[data-nav],[data-click]');
+      if (!el) return;
+
+      var href = el.dataset.nav;
+      if (href) {
+        globalThis.location.href = href;
+        return;
+      }
+
+      var action = el.dataset.click;
+      if (!action) return;
+
+      var handler = clickHandlers[action];
+      if (!handler) return;
+
+      try {
+        handler(el);
+      } catch (e) {
+        console.error('click handler failed', e);
+      }
+    });
+  </script>
+
+</body>
+
+</html>

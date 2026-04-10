@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>GPG Key Generator - Step 2 (Existing)</title>
+  <meta content="{{ csrf }}" name="csrf-token" />
+  
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00477d;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, 0.15);
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.25s;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    /* MAIN LAYOUT */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 28px 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      color: #0b3d91;
+      font-size: 24px;
+    }
+
+    .section {
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 18px 20px;
+      margin-top: 10px;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: block;
+      color: #374151;
+      font-size: 14px;
+    }
+
+    input[type="file"],
+    textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    textarea {
+      min-height: 180px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
+      margin-top: 4px;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #00477d 0%, #005f9e 50%, #0093d5 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.6);
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.8);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      box-shadow: 0 6px 14px rgba(148, 163, 184, 0.4);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148, 163, 184, 0.6);
+    }
+
+    /* ACTION ROW */
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 16px;
+      }
+
+      .navbar {
+        padding: 16px 20px;
+        margin: -16px -16px 20px -16px;
+      }
+
+      .wizard-container {
+        padding: 22px;
+      }
+    }
+
+    /* ==================== STEPPER PROGRESS INDICATOR (5 STEPS) ==================== */
+    .stepper-container {
+      margin: 20px 0 30px;
+      padding: 20px 0;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 3px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #374151;
+
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 3;
+    }
+
+    .step-item.active .step-circle {
+      background: linear-gradient(135deg, #0b3d91, #1e5bb8);
+      border-color: #0b3d91;
+      color: #fff;
+      box-shadow: 0 4px 13px rgba(11, 61, 145, 0.4);
+      transform: scale(1.15);
+    }
+
+    .step-item.completed .step-circle {
+      background: linear-gradient(135deg, #bbf7d0, #86efac);
+      border-color: #22c55e;
+      color: #052e16;
+      box-shadow: 0 4px 13px rgba(34, 197, 94, 0.4);
+    }
+
+    .step-item.completed .step-circle::after {
+      content: '✓';
+      position: absolute;
+      font-size: 24px;
+      color: #052e16;
+      font-weight: bold;
+    }
+
+    .step-label {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6b7280;
+      text-align: center;
+      max-width: 110px;
+      line-height: 1.3;
+    }
+
+    .step-item.active .step-label {
+      color: #0b3d91;
+      font-weight: 700;
+    }
+
+    .step-item.completed .step-label {
+      color: #22c55e;
+    }
+
+    .step-line {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .step-progress {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      z-index: 1;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* INFO BOX STYLES */
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 13px 16px;
+      margin: 16px 0;
+      border-radius: 6px;
+    }
+
+    .info-box-title {
+      color: #1976d2;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .info-box-text {
+      color: #0d47a1;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+
+      .step-label {
+        font-size: 10px;
+        max-width: 75px;
+      }
+
+      .step-line {
+        top: 20px;
+      }
+
+      .step-progress {
+        top: 20px;
+      }
+    }
+  
+</style>
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+  
+
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="wizard-container">
+
+      <!-- STEPPER PROGRESS INDICATOR (4 STEPS) -->
+      <div class="stepper-container">
+        <div class="stepper">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress"></div>
+
+          <div class="step-item completed" id="stepper-step1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Choose Key</div>
+          </div>
+
+          <div class="step-item active" id="stepper-step2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Upload Key</div>
+          </div>
+
+          <div class="step-item " id="stepper-step3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Sign & Configure</div>
+          </div>
+
+          <div class="step-item " id="stepper-step4">
+            <div class="step-circle">4</div>
+            <div class="step-label">Key Material</div>
+          </div>
+
+        </div>
+      </div>
+
+      <h1 data-i18n="gpg.step2_existing.title">Step 2: Upload or Paste Existing Key</h1>
+
+      <!-- Info Box -->
+      <div class="info-box">
+        <div class="info-box-title">📤 Upload Your Existing Key</div>
+        <p class="info-box-text">
+          Upload your existing GPG private key file or paste the armored key text.
+          After uploading, you'll configure Git signing in the next step.
+        </p>
+      </div>
+
+      <div class="section">
+        <div class="form-group">
+          <label for="gpgFile" data-i18n="gpg.step2_existing.file.label">Armored Key (.asc)</label>
+          <input accept=".asc,.pgp,.gpg,.txt" id="gpgFile" type="file" />
+          <div class="note" data-i18n="gpg.step2_existing.file.note">
+            Private key block is accepted.
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-top:10px;">
+          <label for="gpgPaste" data-i18n="gpg.step2_existing.paste.label">Or paste armored key text</label>
+          <textarea id="gpgPaste" placeholder="-----BEGIN PGP PRIVATE KEY BLOCK----- ..."
+            data-i18n-placeholder="gpg.step2_existing.paste.placeholder"></textarea>
+        </div>
+
+        <div class="actions-row">
+          <div class="actions-group">
+            <a class="btn btn-secondary" href="/gpg" data-i18n="gpg.step2_existing.back">← Back</a>
+          </div>
+          <div class="actions-group">
+            <button class="btn" id="parseBtn" data-i18n="gpg.step2_existing.parse" disabled>Extract PubID</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/gpg_existing.js') }}"></script>
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+  
+
+  
+
+</body>
+
+</html>

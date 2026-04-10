@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Post-Onboarding – WHO Onboarding Wizard</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="{{ csrf }}" name="csrf-token"/>
+
+<!-- Post-Onboarding has its own 2-step flow; do not show the main onboarding wizard progress here. -->
+
+<style>
+    /* ---------------------- THEME BASE STYLES ---------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar-flow {
+      margin: 0;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .navbar .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: #00477d;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      height: 28px;
+      width: auto;
+      display: inline-block;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, 0.15);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    /* HEADERS */
+    .wizard-header {
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .wizard-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #333;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .flow-step-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0b3d91;
+      margin-bottom: 8px;
+    }
+
+    /* BUTTONS – unified style */
+    button,
+    .btn,
+    .btn-primary,
+    input[type="button"],
+    input[type="submit"] {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all .2s;
+      font-family: inherit;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 71, 125, .4);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    a.btn,
+    a.btn-primary {
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    button:hover,
+    .btn:hover,
+    .btn-primary:hover,
+    input[type="button"]:hover,
+    input[type="submit"]:hover {
+      box-shadow: 0 8px 24px rgba(0,71,125,.6);
+      transform: translateY(-1px);
+    }
+
+    /* LAYOUT */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 20px;
+      padding: 18px 18px 16px;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      background: #ffffff;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+    }
+
+    .form-group p {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 10px;
+    }
+
+    .step-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #6b7280;
+      margin-bottom: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .alert-info {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      background: #eef4ff;
+      border-left: 4px solid #0b3d91;
+      color: #0b3d91;
+    }
+
+    .coming-soon {
+      font-size: 13px;
+      color: #b45309;
+      margin-top: 6px;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 15px 20px;
+      }
+
+      .wizard-container {
+        padding: 24px;
+      }
+
+      .wizard-title {
+        font-size: 24px;
+      }
+
+      .form-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+</style>
+
+<link rel="stylesheet" href="/static/css/transparency.css"/>
+<script src="/static/js/transparency.js" defer></script>
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">
+    <img src="{{ url_for('static', filename='who-emblem.png') }}"
+         alt="WHO emblem"
+         class="logo-icon">
+    <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+  </div>
+
+  <div class="navbar-right">
+    <a data-i18n="nav.home" href="/">Home</a>
+    <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+      <option value="en" selected>English</option>
+      <option value="ar">العربية</option>
+      <option value="zh">中文</option>
+      <option value="fr">Français</option>
+      <option value="ru">Русский</option>
+      <option value="es">Español</option>
+    </select>
+  </div>
+</div>
+
+<div class="container">
+  <div class="wizard-container">
+    <div class="wizard-header">
+      <h1 class="wizard-title" data-i18n="post.title">Post-Onboarding</h1>
+      <p class="subtitle" data-i18n="post.subtitle">
+        After your onboarding folder is pushed to Git, use these steps to generate DSC &amp; CMS artifacts and
+        upload / manage your DSC in the WHO trust service.
+      </p>
+    </div>
+
+    <div class="alert-info">
+      <span data-i18n="post.alert.line1">
+        Post-Onboarding has two steps:
+      </span>
+      <br/>
+      <span data-i18n="post.alert.line2">
+        Step 1 – Generate DSC &amp; CMS package using your SCA/TLS/UP.
+      </span>
+      <br/>
+      <span data-i18n="post.alert.line3">
+        Step 2 – Use the dedicated Upload DSC certificate page to
+        check status, upload or delete DSC via the WHO trust service.
+      </span>
+    </div>
+
+    <div class="form-grid">
+      <!-- STEP 1 -->
+      <div class="form-group">
+        <div class="step-label" data-i18n="post.step1.label">Step 1 of 2</div>
+        <div class="flow-step-title" data-i18n="post.step1.title">Generate DSC &amp; CMS package</div>
+        <p data-i18n="post.step1.desc">
+          Use your existing internal materials (SCA, TLS, UP) to generate the Document Signer Certificate (DSC) and
+          CMS bundles.
+        </p>
+        <button class="btn"
+                data-nav="/dsc/step1"
+                type="button"
+                data-i18n="post.step1.button">
+          Open Step 1 – Generate DSC &amp; CMS package →
+        </button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="form-group">
+        <div class="step-label" data-i18n="post.step2.label">Step 2 of 2</div>
+        <div class="flow-step-title" data-i18n="post.step2.title">Upload DSC certificate</div>
+        <p data-i18n="post.step2.desc">
+          Open the Upload DSC service to choose environment, country and domain, then
+          check status, upload or delete DSC using the TLS certificate for mutual TLS to the WHO trust service.
+        </p>
+        <button class="btn"
+                data-nav="/upload-dsc"
+                type="button"
+                data-i18n="post.step2.button">
+          Open Step 2 – Upload DSC certificate →
+        </button>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn"
+              data-nav="/"
+              type="button"
+              data-i18n="post.back">
+        ← Back to Home
+      </button>
+    </div>
+  </div>
+</div>
+
+<script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+<script nonce="{{ g.nonce }}">
+function handleDataNavClick(el) {
+  const href = el.dataset.nav;
+  if (!href) {
+    return false;
+  }
+  globalThis.location.href = href;
+  return true;
+}
+
+const clickHandlers = {
+  clearPemPassphrase() {
+    if (typeof clearPemPassphrase === 'function') {
+      clearPemPassphrase();
+    }
+  },
+  savePemPassphrase() {
+    if (typeof savePemPassphrase === 'function') {
+      savePemPassphrase();
+    }
+  },
+  nextStep(el) {
+    if (typeof nextStep !== 'function') {
+      return;
+    }
+    const arg = el.dataset.arg;
+    const index = arg ? Number.parseInt(arg, 10) : undefined;
+    nextStep(index);
+  },
+  addCertificate() {
+    if (typeof addCertificate === 'function') {
+      addCertificate();
+    }
+  },
+  generateCerts() {
+    if (typeof generateCerts === 'function') {
+      generateCerts();
+    }
+  },
+  setBusy(el) {
+    if (typeof setBusy !== 'function') {
+      return;
+    }
+    const label = el.dataset.label || 'Working...';
+    setBusy(el, label);
+  },
+  toggleSignerPass(el) {
+    const wrap = el.closest('.pass-wrap');
+    if (!wrap) {
+      return;
+    }
+    const input = wrap.querySelector('.signer-key-pass');
+    if (!input) {
+      return;
+    }
+    input.type = input.type === 'password' ? 'text' : 'password';
+  },
+  removeParent(el) {
+    if (el.parentElement) {
+      el.parentElement.remove();
+    }
+  },
+  copyFromBase64(el) {
+    if (typeof copyFromBase64 !== 'function') {
+      return;
+    }
+    const b = el.dataset.b;
+    copyFromBase64(b);
+  },
+  downloadFromBase64(el) {
+    if (typeof downloadFromBase64 !== 'function') {
+      return;
+    }
+    const name = el.dataset.name || 'download.txt';
+    const b64 = el.dataset.b;
+    downloadFromBase64(name, b64);
+  },
+  validateUP() {
+    if (typeof validateUP === 'function') {
+      validateUP();
+    }
+  },
+  clearFileInput(el) {
+    if (typeof clearFileInput !== 'function') {
+      return;
+    }
+    const target = el.dataset.target;
+    clearFileInput(target);
+  },
+  closeGpgModal() {
+    if (typeof closeGpgModal === 'function') {
+      closeGpgModal();
+    }
+  }
+};
+
+document.addEventListener('click', function(ev) {
+  const el = ev.target.closest('[data-nav],[data-click]');
+  if (!el) {
+    return;
+  }
+
+  if (handleDataNavClick(el)) {
+    return;
+  }
+
+  const action = el.dataset.click;
+  if (!action) {
+    return;
+  }
+
+  const handler = clickHandlers[action];
+  if (!handler) {
+    return;
+  }
+
+  try {
+    handler(el);
+  } catch (e) {
+    console.error('click handler failed', e);
+  }
+});
+</script>
+
+</body>
+</html>

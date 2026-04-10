@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  
+
+  <meta charset="utf-8" />
+  <title>Push Onboarding to GitHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/static/css/wizard_status.css" />
+  <script src="/static/js/wizard_status.js" defer></script>
+
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #00477d 0, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px
+    }
+
+    .navbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, .96);
+      border-radius: 18px;
+      padding: 16px 24px;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, .35);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 18px -24px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      text-decoration: none;
+      color: #0b3d91;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 61, 145, .15);
+      background: rgba(255, 255, 255, .9);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, .06);
+      transition: all .25s
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(102, 126, 234, .4)
+    }
+
+    .lang-select {
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(148, 163, 184, .7);
+      font-size: 13px;
+      font-weight: 500;
+      background: #f9fafb;
+      color: #111827;
+    }
+
+    .container {
+      margin-top: 18px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto
+    }
+
+    .card {
+      background: #f9fafb;
+      border-radius: 20px;
+      padding: 24px 24px 18px;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, .35);
+      border: 1px solid rgba(15, 23, 42, .18);
+      overflow: hidden;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 22px;
+      color: #0b3d91
+    }
+
+    p.subtitle {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #4b5563
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap
+    }
+
+    .row.full {
+      flex-direction: column;
+      width: 100%
+    }
+
+    .row>.row.full {
+      flex: 1;
+      min-width: 280px
+    }
+
+    .col {
+      flex: 1;
+      min-width: 280px
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 3px;
+      display: block
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, .25)
+    }
+
+    textarea {
+      min-height: 60px;
+      resize: vertical
+    }
+
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #00477d 0, #005f9e 50%, #0093d5 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, .6);
+      transition: all .2s;
+      text-decoration: none
+    }
+
+    /* Blinking animation for actionable buttons */
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.7;
+        transform: scale(1.02);
+      }
+    }
+
+    .blinking {
+      animation: blink 1.2s ease-in-out infinite;
+      background: linear-gradient(135deg, #0ea5e9 0, #2563eb 50%, #38bdf8 100%);
+      border-color: #0ea5e9;
+      color: #111827;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.75), 0 10px 24px rgba(37, 99, 235, 0.85) !important;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, .8)
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn.completed {
+      background: linear-gradient(135deg, #22c55e 0, #16a34a 100%);
+      box-shadow: 0 8px 18px rgba(34, 197, 94, .4)
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      box-shadow: 0 6px 14px rgba(148, 163, 184, .4)
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148, 163, 184, .6)
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .alert-info,
+    .alert-success,
+    .alert-danger {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin: 10px 0 12px;
+      font-size: 13px
+    }
+
+    .alert-info {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      color: #0b3c7a
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      border-left: 4px solid #065f46;
+      color: #065f46
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      border-left: 4px solid #b91c1c;
+      color: #b91c1c
+    }
+
+    .certificate-box {
+      background: #f8fafc;
+      border: 1px solid #d0d8e8;
+      border-radius: 12px;
+      padding: 14px
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace
+    }
+
+    .code-output {
+      background: #f0f4f8;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #d0d8e8;
+      margin-top: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+      white-space: pre-wrap;
+      word-break: break-word
+    }
+
+    /* Result output (alerts + code-output) */
+    #result {
+      margin-top: 16px;
+    }
+
+    #status {
+      margin: 0;
+    }
+
+    /* Modal for bot GitHub username */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: #f9fafb;
+      border-radius: 16px;
+      padding: 0 0 14px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.4);
+      border: 1px solid rgba(148, 163, 184, 0.6);
+    }
+
+    .modal-header-draggable {
+      padding: 10px 14px;
+      border-bottom: 1px solid #e5e7eb;
+      cursor: move;
+      background: linear-gradient(135deg, #eff6ff, #e5e7eb);
+      border-radius: 16px 16px 0 0;
+    }
+
+    .modal-header-draggable h3 {
+      font-size: 16px;
+      margin: 0;
+      color: #111827;
+    }
+
+    .modal-body {
+      padding: 10px 14px 0;
+    }
+
+    .modal-body p {
+      font-size: 12px;
+      color: #4b5563;
+      margin: 0 0 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 10px;
+      padding: 0 14px 0;
+    }
+
+    .error-text {
+      font-size: 11px;
+      color: #b91c1c;
+      margin-top: 6px;
+      padding: 0 14px;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* STEPPER PROGRESS INDICATOR */
+    .stepper-container {
+      margin: 20px 0;
+      padding: 20px 0;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-circle {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 3px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #111827;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 3;
+    }
+
+    .step-item.active .step-circle {
+      background: linear-gradient(135deg, #00477d, #0093d5);
+      border-color: #00477d;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(0, 71, 125, 0.4);
+      transform: scale(1.1);
+    }
+
+    .step-item.completed .step-circle {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border-color: #22c55e;
+      color: #111827;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+    }
+
+    .step-item.completed .step-circle::after {
+      content: '✓';
+      position: absolute;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .step-label {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #374151;
+      text-align: center;
+      max-width: 100px;
+      line-height: 1.3;
+    }
+
+    .step-item.active .step-label {
+      color: #00477d;
+      font-weight: 700;
+    }
+
+    .step-item.completed .step-label {
+      color: #15803d;
+    }
+
+    .step-line {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .step-progress {
+      position: absolute;
+      top: 22px;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      z-index: 1;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    @media(max-width:900px) {
+      body {
+        padding: 16px
+      }
+
+      .navbar {
+        padding: 16px 20px;
+        margin: -16px -16px 18px -16px
+      }
+
+      .card {
+        padding: 18px
+      }
+
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 14px
+      }
+
+      .step-label {
+        font-size: 11px;
+        max-width: 80px
+      }
+
+      .step-line {
+        top: 19px
+      }
+
+      .step-progress {
+        top: 19px
+      }
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 6px
+    }
+
+    .radio {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151
+    }
+
+    .form-box {
+      border: 1px dashed rgba(15, 23, 42, .25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      background: #ffffff
+    }
+
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #6b7280
+    }
+
+    .btn-secondary {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #0b3d91;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(11, 61, 145, .25);
+      transition: transform .15s, box-shadow .15s, opacity .15s;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(11, 61, 145, .32)
+    }
+
+    .btn-secondary:disabled {
+      opacity: .6;
+      cursor: not-allowed
+    }
+
+    /* Light result presentation */
+    #result {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-top: 16px
+    }
+
+    #status {
+      margin: 0
+    }
+
+    #log {
+      display: block
+    }
+  
+</style>
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  {% include "_wizard_status.html" %}
+  <div class="container">
+    <div class="card">
+      <h1 data-i18n="gitpush.title">Push Onboarding Folder to GitHub</h1>
+      <p class="subtitle" data-i18n="gitpush.subtitle">
+        Complete the steps below to push your onboarding materials to GitHub.
+      </p>
+
+      <!-- STEPPER PROGRESS INDICATOR -->
+      <div class="stepper-container">
+        <div class="stepper">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress"></div>
+
+          <div class="step-item active" id="step1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Git Push</div>
+          </div>
+
+          <div class="step-item" id="step2">
+            <div class="step-circle">2</div>
+            <div class="step-label">Invite tng-bot</div>
+          </div>
+
+          <div class="step-item" id="step3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Onboarding Request</div>
+          </div>
+        </div>
+      </div>
+
+      <form id="gpForm">
+        <div class="row full">
+          <label>Environment</label>
+          <input id="env" readonly value="{{ env or '' }}" placeholder="DEV or UAT" />
+        </div>
+
+        <div id="existingRepoBox" class="row full">
+          <label for="repo" data-i18n="gitpush.repo.label">Repository (HTTPS)</label>
+          <input id="repo" placeholder="https://github.com/owner/repo.git" value="{{ repo or '' }}"
+            data-i18n="gitpush.repo.placeholder" data-i18n-placeholder readonly />
+        </div>
+
+        <div class="row">
+          <div class="row full col" style="flex:1">
+            <label for="branch" data-i18n="gitpush.branch.label">Branch</label>
+            <input id="branch" placeholder="main" value="main" data-i18n="gitpush.branch.placeholder"
+              data-i18n-placeholder readonly disabled />
+          </div>
+          <div class="row full col" style="flex:1">
+            <label for="nextTag">Next tag (signed)</label>
+            <input id="nextTag" readonly placeholder="V1.0.0" />
+            <div class="hint" id="nextTagMsg">Enter PAT. The wizard will check the latest tag automatically (defaults to <span
+                class="mono">V1.0.0</span> if no tags).</div>
+          </div>
+        </div>
+        <div class="row full">
+          <label for="message" data-i18n="gitpush.message.label">Commit / tag message</label>
+          <textarea id="message" required placeholder="Add onboarding materials" data-i18n="gitpush.message.placeholder"
+            data-i18n-placeholder></textarea>
+        </div>
+        <div class="row full">
+          <label for="pat" data-i18n="gitpush.pat.label">GitHub PAT (with repo access)</label>
+          <input id="pat" type="password" placeholder="ghp_..." data-i18n="gitpush.pat.placeholder"
+            data-i18n-placeholder />
+          <div class="hint" data-i18n="gitpush.pat.hint">
+            PAT must have at least <strong>repo</strong> scope so the wizard can push and invite the bot user.
+          </div>
+        </div>
+
+        <!-- PROGRESSIVE BUTTON ROW -->
+        <div class="button-row">
+          <!-- Step 1: Initial buttons -->
+          <div class="button-group">
+            <button type="button" class="btn btn-secondary" id="backBtn" data-i18n="gitpush.back">
+              Back
+            </button>
+            <button type="submit" class="btn" id="goBtn" data-i18n="gitpush.go">
+              Git Push
+            </button>
+          </div>
+
+          <!-- Step 2: Show after Git Push success (hidden initially) -->
+          <div class="button-group" id="step2Buttons" style="display:none;">
+            <button type="button" class="btn" id="inviteBotBtn" data-i18n="gitpush.invite">
+              Invite tng-bot
+            </button>
+          </div>
+
+          <!-- Step 3: Show after Invite Bot success (hidden initially) -->
+          <div class="button-group" id="step3Buttons" style="display:none;">
+            <button type="button" class="btn" id="nextBtn" data-i18n="gitpush.next">
+              Onboarding/Participation Request
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <div class="row full" id="result" style="display:none">
+        <div id="status"></div>
+        <pre id="log" class="code-output" style="display:none;"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: ask for bot GitHub username (DRAGGABLE) -->
+  <div id="botModal" class="modal-backdrop">
+    <div class="modal" id="botModalBox">
+      <div class="modal-header-draggable" id="botModalHeader">
+        <h3 data-i18n="gitpush.modal.title">Invite tng-bot</h3>
+      </div>
+      <div class="modal-body">
+        <p data-i18n="gitpush.modal.desc">
+          Enter the <strong>Bot GitHub username</strong> you want to invite as a collaborator
+          to this repository (for example <code>tng-bot-dev</code>).
+        </p>
+        <div class="row full">
+          <label for="botUserInput" data-i18n="gitpush.modal.label">Bot GitHub username</label>
+          <select id="botUserInput" class="mail-input"
+            style="width:100%;padding:10px 12px;border-radius:12px;border:1px solid rgba(0,0,0,0.15);">
+            <option value="">Select</option>
+            <option value="tng-bot-dev">tng-bot-dev</option>
+          </select>
+        </div>
+      </div>
+      <div id="botModalError" class="error-text"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="botStatusBtn" data-i18n="gitpush.modal.checkStatus">
+          Check status
+        </button>
+        <!-- Send invite starts disabled: user must click Check status first -->
+        <button type="button" class="btn" id="botInviteConfirm" data-i18n="gitpush.modal.sendInvite" disabled>
+          Send invite
+        </button>
+        <button type="button" class="btn btn-secondary" id="botModalClose" data-i18n="gitpush.modal.close">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/gitpush_page.js') }}"></script>
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+  
+
+</body>
+
+</html>

@@ -1,0 +1,109 @@
+name: Onboarding wizard exe-Windows
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: "Tag for the release (e.g., v1.0.0)"
+        required: true
+        default: "v1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install build tools
+        shell: pwsh
+        run: |
+          choco install 7zip -y
+
+      - name: Bundle Git
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "resources/bin" | Out-Null
+          if (-not (Get-Command git -ErrorAction SilentlyContinue)) { choco install git -y }
+          $gitPath = (Get-Command git).Source
+          $gitRoot = (Resolve-Path (Join-Path (Split-Path $gitPath -Parent) "..")).Path
+          $gitDst = Join-Path (Get-Location) "resources/bin/git"
+          Write-Host "Mirroring Git from $gitRoot ..."
+          robocopy "$gitRoot" "$gitDst" /MIR /NFL /NDL /NJH /NJS /NP /XF *.pdb /XD .git
+          if ($LASTEXITCODE -le 7) { exit 0 } else { exit $LASTEXITCODE }
+
+      - name: Bundle GnuPG
+        shell: pwsh
+        run: |
+          $targetDir = Join-Path (Get-Location) "resources/bin/gnupg"
+          $installer = Join-Path $env:TEMP "gnupg.exe"
+          $extractTemp = Join-Path $env:TEMP "gpg_extract"
+          Remove-Item -Recurse -Force $extractTemp -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $extractTemp | Out-Null
+          curl.exe -L "https://gnupg.org/ftp/gcrypt/binary/gnupg-w32-2.5.18_20260224.exe" -o $installer
+          & "C:\Program Files\7-Zip\7z.exe" x $installer "-o$extractTemp" | Out-Null
+          $gpg = Get-ChildItem -Path $extractTemp -Recurse -Filter "gpg.exe" | Select-Object -First 1
+          if (-not $gpg) { throw "gpg.exe not found after extraction" }
+          $binDir = Split-Path $gpg.FullName -Parent
+          $gnupgRoot = Split-Path $binDir -Parent
+          Remove-Item -Recurse -Force $targetDir -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+          Copy-Item -Recurse -Force (Join-Path $gnupgRoot "*") $targetDir
+          if (!(Test-Path (Join-Path $targetDir "bin\gpg.exe"))) { throw "Bundled gpg.exe missing" }
+          if (!(Test-Path (Join-Path $targetDir "bin\gpgconf.exe"))) { throw "Bundled gpgconf.exe missing" }
+          Write-Host "GnuPG bundled successfully."
+
+      - name: Bundle Python
+        shell: pwsh
+        run: |
+          $pythonRoot = $env:pythonLocation
+          if ([string]::IsNullOrWhiteSpace($pythonRoot)) {
+            $pythonRoot = (Split-Path (Get-Command python).Source -Parent)
+          }
+          $pythonDst = Join-Path (Get-Location) "resources/python"
+          New-Item -ItemType Directory -Force -Path $pythonDst | Out-Null
+          Write-Host "Mirroring Python from $pythonRoot ..."
+          robocopy "$pythonRoot" "$pythonDst" /MIR /NFL /NDL /NJH /NJS /NP /XF *.pdb
+          if ($LASTEXITCODE -le 7) { exit 0 } else { exit $LASTEXITCODE }
+
+      - name: Install Node dependencies
+        run: npm install
+
+      - name: Build installer (NSIS)
+        run: npm run dist
+
+      - name: Upload installer Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/*.exe
+          if-no-files-found: error
+
+      - name: Create Release and Upload Asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event.inputs.version_tag }}
+          target_commitish: ${{ github.sha }}
+          name: Release ${{ github.event.inputs.version_tag }}
+          files: dist/*.exe
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

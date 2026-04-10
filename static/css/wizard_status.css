@@ -1,0 +1,132 @@
+.wiz-wrap{
+  position:relative;
+  background:#f8fafc;
+  border:1px solid #e5e7eb;
+  border-radius:16px;
+  padding:14px 16px 12px;
+  margin: 0 0 18px 0;
+}
+
+.wiz-bar{
+  position:absolute;
+  left:18px;
+  right:18px;
+  top:22px;
+  height:4px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+.wiz-bar-fill{
+  height:100%;
+  width:0%;
+  background: linear-gradient(90deg, #22c55e, #2563eb);
+  transition: width .35s ease;
+}
+
+.wiz-steps{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  position:relative;
+  z-index:2;
+}
+
+.wiz-step{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-decoration:none;
+  min-width: 52px;
+  user-select:none;
+}
+
+.wiz-dot{
+  width:28px;
+  height:28px;
+  border-radius:999px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  font-weight:700;
+  border:1px solid #cbd5e1;
+  background:#ffffff;
+  color:#6b7280;
+  transition: all .2s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+}
+
+.wiz-label{
+  margin-top:6px;
+  font-size:12px;
+  font-weight:600;
+  color:#6b7280;
+  white-space:nowrap;
+}
+
+/* states */
+.wiz-step.is-complete .wiz-dot{
+  background:#22c55e;
+  border-color:#16a34a;
+  color:#ffffff;
+}
+.wiz-step.is-current .wiz-dot{
+  background:#2563eb;
+  border-color:#1d4ed8;
+  color:#ffffff;
+}
+.wiz-step.is-locked{
+  opacity:.55;
+  cursor:not-allowed;
+}
+.wiz-step:not(.is-locked):hover .wiz-dot{
+  transform: translateY(-1px);
+}
+
+
+/* Locked step warning toast */
+#wizToast {
+  position: fixed;
+  left: 50%;
+  top: 16px;
+  transform: translateX(-50%);
+  background: rgba(17, 24, 39, 0.95);
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 99999;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.25);
+  display: none;
+}
+#wizToast.show { display: block; }
+
+
+/* Proxy settings shortcut */
+.wiz-proxy{
+  position:absolute;
+  right:12px;
+  top:10px;
+  width:34px;
+  height:34px;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-decoration:none;
+  font-size:18px;
+  font-weight:800;
+  color:#334155;
+  background:#ffffff;
+  border:1px solid #e5e7eb;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  transition: all .15s ease;
+  user-select:none;
+}
+.wiz-proxy:hover{
+  transform: translateY(-1px);
+  border-color:#cbd5e1;
+}

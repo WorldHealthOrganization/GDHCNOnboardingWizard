@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  
+
+  <meta charset="UTF-8" />
+  <title data-i18n="upload.pageTitle">Upload DSC certificate – WHO Onboarding Wizard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+      color: #f9fafb;
+      /* light text on dark bg to satisfy contrast */
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.98);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.35);
+      border-radius: 16px 16px 0 0;
+      margin: -24px -24px 24px -24px;
+      color: #111827;
+      /* dark text on light bg */
+    }
+
+    .navbar .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #00477d;
+    }
+
+    .navbar .logo img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      text-decoration: none;
+      color: #0b3d91;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 61, 145, 0.18);
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+      transition: all 0.2s;
+      font-size: 13px;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.5);
+      color: #111827;
+      /* dark text on white */
+    }
+
+    .wizard-header {
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .badge-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #eef2ff;
+      /* slightly darker bg for contrast */
+      color: #1d4ed8;
+      border: 1px solid #c7d2fe;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .wizard-title {
+      margin-top: 10px;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #111827;
+    }
+
+    .wizard-title span.emoji {
+      font-size: 22px;
+    }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #4b5563;
+    }
+
+    .subtitle strong {
+      color: #111827;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 2.2fr);
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .card {
+      border-radius: 14px;
+      border: 1px solid #e0e7ff;
+      background: #f9fbff;
+      padding: 16px 16px 18px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+      color: #111827;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .form-label {
+      font-size: 13px;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #d0d7f5;
+      padding: 6px 9px;
+      font-size: 13px;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+      color: #111827;
+    }
+
+    .form-input::placeholder {
+      color: #9ca3af;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+    }
+
+    .file-input {
+      padding: 4px 0;
+      color: #111827;
+    }
+
+    .actions-row {
+      margin-top: 12px;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .radio-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #d0d7f5;
+      background: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+      color: #111827;
+    }
+
+    .radio-chip input {
+      margin: 0;
+    }
+
+    .btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      background: linear-gradient(135deg, #00477d 0%, #0369a1 50%, #0ea5e9 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.55);
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 4px 10px rgba(148, 163, 184, 0.5);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148, 163, 184, 0.75);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn.ready {
+      outline: 2px solid #60a5fa;
+      outline-offset: 2px;
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.85);
+    }
+
+    .action-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .rate-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+      color: #1e40af;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .api-calls-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      color: #111827;
+    }
+
+    .api-calls-list {
+      padding-left: 18px;
+      margin-top: 6px;
+    }
+
+    .api-calls-box code {
+      font-size: 12px;
+    }
+
+    .result-box {
+      margin-top: 14px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      font-size: 12px;
+      max-height: 260px;
+      overflow: auto;
+      white-space: pre-wrap;
+      display: none;
+      color: #111827;
+    }
+
+    .status-ok {
+      border-color: #34d399;
+      background: #ecfdf5;
+    }
+
+    .status-err {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 4px;
+      cursor: help;
+      font-size: 13px;
+      color: #4b5563;
+      border: 0;
+      background: transparent;
+      padding: 0;
+    }
+
+    .help-text {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    @media (max-width: 900px) {
+      body {
+        padding: 16px;
+      }
+
+      .navbar {
+        margin: -16px -16px 16px -16px;
+        padding: 16px 20px;
+      }
+
+      .wizard-container {
+        padding: 20px 16px 18px;
+      }
+
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .file-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .file-name {
+      font-size: 12px;
+      color: #374151;
+      max-width: 260px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .clear-file-btn {
+      padding: 6px 12px;
+      background: #f3f4f6;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .clear-file-btn:hover {
+      background: #e5e7eb;
+      border-color: #9ca3af;
+    }
+
+    .clear-file-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .input-error {
+      outline: 2px solid #ef4444;
+      outline-offset: 2px;
+      border-radius: 8px;
+    }
+  
+</style>
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="wizard-container">
+      <div class="wizard-header">
+        <div class="badge-step">
+          <span data-i18n="post.title">Post-Onboarding</span>
+          <span>•</span>
+          <span data-i18n="upload.badge.upload">Upload DSC</span>
+        </div>
+        <h1 class="wizard-title">
+          <span class="emoji">🧾</span>
+          <span data-i18n="upload.title">Upload DSC certificate</span>
+        </h1>
+        <p class="subtitle" data-i18n="upload.subtitle">
+          Choose environment, country and domain, then select one of the actions below.
+          All calls run in the backend. You only see HTTP status and response text — no commands.
+        </p>
+      </div>
+
+      <div class="grid-layout">
+        <div class="card">
+          <form id="dscForm" enctype="multipart/form-data">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+            <div class="form-row">
+              <label class="form-label" for="environment" data-i18n="upload.env.label">Environment</label>
+              <select id="environment" name="environment" class="form-select" required>
+                <option value="" data-i18n="upload.env.placeholder">Select…</option>
+                <option value="DEV" data-i18n="upload.env.dev">DEV</option>
+                <option value="UAT" data-i18n="upload.env.uat">UAT</option>
+              </select>
+            </div>
+
+            <div class="form-row">
+              <label class="form-label" for="country" data-i18n="upload.country.label">Country (2-letter)</label>
+              <input id="country" name="country" class="form-input" maxlength="2" placeholder="e.g. XC"
+                data-i18n="upload.country.placeholder" data-i18n-placeholder required />
+            </div>
+
+            <div class="form-row">
+              <label class="form-label" for="domain" data-i18n="upload.domain.label">Domain</label>
+              <select id="domain" name="domain" class="form-input" required>
+                <option value="" selected data-i18n="upload.domain.select">Select</option>
+                <option value="DCC">DCC</option>
+                <option value="PH4H">PH4H</option>
+                <option value="IPS-PILGRIMAGE">IPS-PILGRIMAGE</option>
+                <option value="ICVP">ICVP</option>
+              </select>
+            </div>
+
+            <!-- <div id="apiCallsBox" class="api-calls-box">
+            <div class="form-label">External API calls</div>
+            <ul class="api-calls-list" id="apiCallsList">
+              <li><code>GET /trustList/certificate?country={COUNTRY}</code></li>
+              <li><code>POST /trustedCertificate</code></li>
+              <li><code>DELETE /trustedCertificate</code></li>
+            </ul>
+            <div class="help-text" style="margin-top:6px;">The base URL depends on the selected Environment.</div>
+          </div> -->
+
+            <!-- CHECK STATUS: TLS only -->
+
+            <div id="checkSection" style="margin-top: 16px;">
+              <input type="hidden" name="check_cert_type" value="TLS" />
+              <div class="form-row">
+                <div class="form-label" data-i18n="upload.check.tlsLabel">TLS certificate</div>
+                <div style="font-size: 12px; color: #4b5563;" data-i18n="upload.check.tlsHelp">
+                  Status check always uses your <strong>TLS</strong> certificate for mutual TLS.
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label" for="check_cert_pem" data-i18n="upload.check.certPem">Certificate
+                  (.pem)</label>
+                <div class="file-input-wrapper">
+                  <input id="check_cert_pem" name="check_cert_pem" class="file-input" type="file" required />
+                  <span class="file-name" id="check_cert_pem_name" data-i18n="upload.file.none">No file selected</span>
+                  <button type="button" class="clear-file-btn" id="clear_check_cert_pem" data-click="clearFileInput"
+                    data-target="check_cert_pem" data-i18n="common.clear">Clear</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="check_cert_key" data-i18n="upload.check.certKey">Private key
+                  (.key)</label>
+                <div class="file-input-wrapper">
+                  <input id="check_cert_key" name="check_cert_key" class="file-input" type="file" required />
+                  <span class="file-name" id="check_cert_key_name" data-i18n="upload.file.none">No file selected</span>
+                  <button type="button" class="clear-file-btn" id="clear_check_cert_key" data-click="clearFileInput"
+                    data-target="check_cert_key" data-i18n="common.clear">Clear</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="check_key_pass" data-i18n="upload.check.passphrase">TLS key passphrase (optional)</label>
+                <input type="password" id="check_key_pass" name="check_key_pass" class="form-input"
+                  autocomplete="new-password" placeholder="Enter passphrase if your TLS key is encrypted" data-i18n="upload.check.passphrasePlaceholder" data-i18n-placeholder />
+                <p class="help-text" data-i18n="upload.check.passphraseHelp">Leave empty if the TLS private key is not encrypted.</p>
+              </div>
+            </div>
+
+            <div class="form-row actions-row" id="checkActionRow">
+              <div class="form-label">
+                <span data-i18n="upload.check.step">1) Check status</span>
+                <button type="button" class="info-icon"
+                  title="Step 1: Upload TLS PEM + TLS KEY above, then click Check status. If it succeeds, Upload/Delete will be enabled." aria-label="Information" data-i18n-title-key="upload.check.info" data-i18n-aria-label-key="upload.info.aria">
+                  i
+                </button>
+              </div>
+
+              <input type="hidden" name="action" id="actionField" value="check" />
+
+              <div class="action-btn-group">
+                <button type="button" class="btn" id="btnCheck" data-i18n="upload.action.check">Check status</button>
+              </div>
+
+              <div id="rateBox" class="rate-box" style="display:none"></div>
+            </div>
+
+            <!-- UPLOAD / DELETE: DSC base64 + TLS PEM/KEY -->
+            <div id="uploadDeleteSection" style="margin-top: 16px;">
+              <div class="form-row">
+                <label class="form-label" for="dsc_b64" data-i18n="upload.ud.dscB64">DSC CMS (base64)</label>
+                <div class="file-input-wrapper">
+                  <input id="dsc_b64" name="dsc_b64" class="file-input" type="file" />
+                  <span class="file-name" id="dsc_b64_name" data-i18n="upload.file.none">No file selected</span>
+                  <button type="button" class="clear-file-btn" id="clear_dsc_b64" data-click="clearFileInput"
+                    data-target="dsc_b64" data-i18n="common.clear">Clear</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="tls_cert_pem" data-i18n="upload.ud.tlsPem">TLS certificate (.pem)</label>
+                <div class="file-input-wrapper">
+                  <input id="tls_cert_pem" name="tls_cert_pem" class="file-input" type="file" />
+                  <span class="file-name" id="tls_cert_pem_name" data-i18n="upload.file.none">No file selected</span>
+                  <button type="button" class="clear-file-btn" id="clear_tls_cert_pem" data-click="clearFileInput"
+                    data-target="tls_cert_pem" data-i18n="common.clear">Clear</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="tls_cert_key" data-i18n="upload.ud.tlsKey">TLS private key (.key)</label>
+                <div class="file-input-wrapper">
+                  <input id="tls_cert_key" name="tls_cert_key" class="file-input" type="file" />
+                  <span class="file-name" id="tls_cert_key_name" data-i18n="upload.file.none">No file selected</span>
+                  <button type="button" class="clear-file-btn" id="clear_tls_cert_key" data-click="clearFileInput"
+                    data-target="tls_cert_key" data-i18n="common.clear">Clear</button>
+                </div>
+              </div>
+              <div class="form-row">
+                <label class="form-label" for="tls_key_pass" data-i18n="upload.ud.passphrase">TLS key passphrase (optional)</label>
+                <input type="password" id="tls_key_pass" name="tls_key_pass" class="form-input"
+                  autocomplete="new-password" placeholder="Enter passphrase if your TLS key is encrypted" data-i18n="upload.ud.passphrasePlaceholder" data-i18n-placeholder />
+                <p class="help-text" data-i18n="upload.ud.passphraseHelp">Leave empty if the TLS private key is not encrypted.</p>
+              </div>
+            </div>
+
+            <div class="form-row actions-row" id="uploadDeleteActionRow">
+              <div class="form-label">
+                <span data-i18n="upload.ud.step">2) Upload / Delete DSC</span>
+                <button type="button" class="info-icon"
+                  title="Step 2: Select the DSC CMS (base64) file above, then click Upload DSC or Delete old DSC. Upload/Delete is enabled only after a successful status check." aria-label="Information" data-i18n-title-key="upload.ud.info" data-i18n-aria-label-key="upload.info.aria">
+                  i
+                </button>
+              </div>
+
+              <div class="action-btn-group">
+                <button type="button" class="btn" id="btnUpload" disabled data-i18n="upload.action.upload">Upload DSC</button>
+                <button type="button" class="btn" id="btnDelete" disabled data-i18n="upload.action.delete">Delete old DSC</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between; align-items: center;">
+              <button type="button" class="btn btn-secondary" data-nav="/post-onboarding" data-i18n="upload.back">
+                Back to Post-Onboarding
+              </button>
+              <button type="button" class="btn" id="btnWipeSession" disabled data-click="wipeSession" data-i18n="upload.wipe" data-i18n-title-key="upload.wipe.info" data-i18n-aria-label-key="upload.wipe.aria">
+                Wipe session
+              </button>
+            </div>
+            <p class="help-text" style="margin-top: 10px;" data-i18n="upload.wipe.help">For security, click Wipe session after you upload or delete the DSC. This clears the session data and temporary files.</p>
+          </form>
+
+          <div id="resultBox" class="result-box"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/upload_dsc_page.js') }}"></script>
+
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+  
+
+  
+
+</body>
+
+</html>

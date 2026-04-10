@@ -1,0 +1,23 @@
+<div class="wiz-wrap" id="wizardStatus"
+     data-current-step="{{ current_step|default(1) }}"
+     data-max-step="{{ max_step|default(5) }}">
+  <div class="wiz-bar"><div class="wiz-bar-fill" id="wizBarFill"></div></div>
+
+  <div class="wiz-steps">
+    <a class="wiz-step" data-step="1" href="/repo" title="Repository setup">
+      <span class="wiz-dot">1</span><span class="wiz-label" data-i18n="wiz.repo">Repo</span>
+    </a>
+    <a class="wiz-step" data-step="2" href="/gpg" title="GPG key">
+      <span class="wiz-dot">2</span><span class="wiz-label" data-i18n="wiz.gpg">GPG</span>
+    </a>
+    <a class="wiz-step" data-step="3" href="/wizard" title="Key material">
+      <span class="wiz-dot">3</span><span class="wiz-label" data-i18n="wiz.material">Material</span>
+    </a>
+    <a class="wiz-step" data-step="4" href="/gitpush" title="Git push">
+      <span class="wiz-dot">4</span><span class="wiz-label" data-i18n="wiz.push">Push</span>
+    </a>
+    <a class="wiz-step" data-step="5" href="/onboarding-request" title="Onboarding request">
+      <span class="wiz-dot">5</span><span class="wiz-label" data-i18n="wiz.request">Request</span>
+    </a>
+  </div>
+</div>

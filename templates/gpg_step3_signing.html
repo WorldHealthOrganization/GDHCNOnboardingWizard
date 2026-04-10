@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>GPG Key Generator - Step 3 (Local Signing)</title>
+  <meta content="{{ csrf }}" name="csrf-token" />
+  
+
+  <link rel="stylesheet" href="/static/css/wizard_status.css" />
+  <script src="/static/js/wizard_status.js" defer></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar .logo {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00477d;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, 0.15);
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.25s;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #f9fafb;
+    }
+
+    .lang-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.7);
+      background: #f9fafb;
+      font-size: 13px;
+      font-weight: 500;
+      color: #111827;
+    }
+
+    /* MAIN LAYOUT */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 20px;
+      padding: 28px 30px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      color: #0b3d91;
+      font-size: 24px;
+    }
+
+    .section {
+      border-radius: 16px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      padding: 18px 20px;
+      margin-top: 10px;
+    }
+
+    label {
+      font-weight: 600;
+      margin-bottom: 4px;
+      display: block;
+      color: #374151;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 13px;
+    }
+
+    /* detected key id styling */
+    #sig_keyid {
+      font-family: Consolas, Menlo, Monaco, monospace;
+    }
+
+    .note {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 4px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    /* make Detected Key ID field span full width */
+    .keyid-field {
+      grid-column: 1 / -1;
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(135deg, #00477d 0%, #005f9e 50%, #0093d5 100%);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(79, 70, 229, 0.6);
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(79, 70, 229, 0.8);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      box-shadow: 0 6px 14px rgba(148, 163, 184, 0.4);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148, 163, 184, 0.6);
+    }
+
+    .actions-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .actions-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Spinner inside button for loading state */
+    .btn .spinner {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-top-color: #ffffff;
+      animation: spin-btn 0.8s linear infinite;
+    }
+
+    @keyframes spin-btn {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 16px;
+      }
+
+      .navbar {
+        padding: 16px 20px;
+        margin: -16px -16px 20px -16px;
+      }
+
+      .wizard-container {
+        padding: 22px;
+      }
+    }
+
+    /* ==================== STEPPER PROGRESS INDICATOR (SMART DETECTION) ==================== */
+    .stepper-container {
+      margin: 20px 0 30px;
+      padding: 20px 0;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+
+    .stepper-4-steps {
+      max-width: 700px;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 3px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #374151;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 3;
+    }
+
+    .step-item.active .step-circle {
+      background: linear-gradient(135deg, #0b3d91, #1e5bb8);
+      border-color: #0b3d91;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(11, 61, 145, 0.4);
+      transform: scale(1.15);
+    }
+
+    .step-item.completed .step-circle {
+      background: linear-gradient(135deg, #bbf7d0, #86efac);
+      border-color: #22c55e;
+      color: #052e16;
+      box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+    }
+
+    .step-item.completed .step-circle::after {
+      content: '✓';
+      position: absolute;
+      font-size: 24px;
+      color: #052e16;
+      font-weight: bold;
+    }
+
+    .step-label {
+      margin-top: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #6b7280;
+      text-align: center;
+      max-width: 100px;
+      line-height: 1.3;
+    }
+
+    .step-item.active .step-label {
+      color: #0b3d91;
+      font-weight: 700;
+    }
+
+    .step-item.completed .step-label {
+      color: #22c55e;
+    }
+
+    .step-line {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .step-progress {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      z-index: 1;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* INFO BOX STYLES */
+    .info-box {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      padding: 12px 16px;
+      margin: 16px 0;
+      border-radius: 6px;
+    }
+
+    .info-box-title {
+      color: #1976d2;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .info-box-text {
+      color: #0d47a1;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    @media (max-width: 768px) {
+      .step-circle {
+        width: 40px;
+        height: 40px;
+        font-size: 14px;
+      }
+
+      .step-label {
+        font-size: 10px;
+        max-width: 75px;
+      }
+
+      .step-line {
+        top: 20px;
+      }
+
+      .step-progress {
+        top: 20px;
+      }
+    }
+  
+</style>
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  {% include "_wizard_status.html" %}
+  <div class="container">
+    <div class="wizard-container">
+
+      <!-- STEPPER FOR NEW KEY PATH (5 STEPS) -->
+      <div class="stepper-container" id="stepper-5-steps" style="display:none;">
+        <div class="stepper">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress5"></div>
+
+          <div class="step-item completed">
+            <div class="step-circle">1</div>
+            <div class="step-label">Choose Key</div>
+          </div>
+
+          <div class="step-item completed">
+            <div class="step-circle">2</div>
+            <div class="step-label">Generate Key</div>
+          </div>
+
+          <div class="step-item completed">
+            <div class="step-circle">3</div>
+            <div class="step-label">Download Keys</div>
+          </div>
+
+          <div class="step-item active">
+            <div class="step-circle">4</div>
+            <div class="step-label">Sign & Configure</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">5</div>
+            <div class="step-label">Key Material</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEPPER FOR EXISTING KEY PATH (4 STEPS) -->
+      <div class="stepper-container" id="stepper-4-steps" style="display:none;">
+        <div class="stepper stepper-4-steps">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress4"></div>
+
+          <div class="step-item completed">
+            <div class="step-circle">1</div>
+            <div class="step-label">Choose Key</div>
+          </div>
+
+          <div class="step-item completed">
+            <div class="step-circle">2</div>
+            <div class="step-label">Upload Key</div>
+          </div>
+
+          <div class="step-item active">
+            <div class="step-circle">3</div>
+            <div class="step-label">Sign & Configure</div>
+          </div>
+
+          <div class="step-item">
+            <div class="step-circle">4</div>
+            <div class="step-label">Key Material</div>
+          </div>
+        </div>
+      </div>
+
+      <h1 data-i18n="gpg.step3.title">Step 3: Local Signing</h1>
+
+      <!-- Info Box -->
+      <div class="info-box">
+        <div class="info-box-title">✍️ Configure Git Signing</div>
+        <p class="info-box-text">
+          Prepare local signing for the wizard. This will be used to create <strong>signed commits and tags</strong>
+          during the Git Push step.
+          Click <strong>"Run Local Signing"</strong> to validate the key and store signing settings for this wizard.
+        </p>
+      </div>
+
+      <div class="section">
+        <p class="note">
+          Enable commit &amp; tag signing for the wizard using your imported OpenPGP key.<br />
+          Enter the Git user name and verified GitHub email manually so tags show <b>Verified</b>.
+        </p>
+
+        <div class="row">
+          <div>
+            <label for="sig_name" data-i18n="gpg.step3.git.name.label">Git User Name</label>
+            <input id="sig_name" type="text" placeholder="Your Name" value=""
+              data-i18n-placeholder="gpg.step3.git.name.placeholder" />
+          </div>
+          <div>
+            <label for="sig_email" data-i18n="gpg.step3.git.email.label">Git User Email (verified)</label>
+            <input id="sig_email" type="email" placeholder="you@example.com" value=""
+              data-i18n-placeholder="gpg.step3.git.email.placeholder" />
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="sig_pass" data-i18n="gpg.step3.pass.label">Key Passphrase (optional)</label>
+            <input id="sig_pass" type="password" placeholder="Passphrase for your private key (if set)"
+              data-i18n-placeholder="gpg.step3.pass.placeholder" />
+          </div>
+          <div class="keyid-field">
+            <label for="sig_keyid" data-i18n="gpg.step3.keyid.label">Detected Key ID</label>
+            <input id="sig_keyid" placeholder="—" disabled />
+            <div class="note" data-i18n="gpg.step3.keyid.note">
+              Full key ID as detected from your GPG configuration.
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-row">
+          <div class="actions-group">
+            <button class="btn" id="btnEnable" type="button" data-i18n="gpg.step3.enable">Enable Local Signing</button>
+            <!-- Check Status button removed as per requirement -->
+          </div>
+          <div class="actions-group">
+            <div class="note" id="sigMsg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section" style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;">
+        <a class="btn btn-secondary" data-nav="/gpg/output" data-i18n="gpg.step3.back">← Back</a>
+        <button class="btn" style="display:none" disabled id="btnNextToWizard" title="Complete signing first"
+          data-i18n="gpg.step3.next">
+          Next → Generate Key Material
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script nonce="{{ g.nonce }}">
+
+    function csrfToken() {
+      return document.querySelector('meta[name=csrf-token]')?.content || '';
+    }
+
+    function applyKeyIdDisplay(fullKeyId) {
+      const input = document.getElementById('sig_keyid');
+      const val = fullKeyId || '';
+      input.value = val;
+      input.title = val;
+    }
+
+    async function getStatus() {
+      try {
+        const res = await fetch('/signing/status');
+        const js = await res.json();
+        if (js && js.ok && (js.configured || js.enabled)) {
+          const fullKeyId = js.keyid || js.signingkey || '';
+          applyKeyIdDisplay(fullKeyId);
+          // Prefill Git identity if available
+          const nameEl = document.getElementById('sig_name');
+          const emailEl = document.getElementById('sig_email');
+          if (nameEl && !nameEl.value && js.name) nameEl.value = js.name;
+          if (emailEl && !emailEl.value && js.email) emailEl.value = js.email;
+
+          try {
+            if (js.name) sessionStorage.setItem('sig_name', js.name);
+            if (js.email) sessionStorage.setItem('sig_email', js.email);
+          } catch (e) { console.error(e); }
+
+
+          const next = document.getElementById('btnNextToWizard');
+          next.disabled = false;
+          next.style.display = '';
+
+          next.removeAttribute('title');
+          next.onclick = () => {
+            sessionStorage.setItem('keymat_step', '1');
+            location.href = '/wizard';
+          };
+
+          const m = document.getElementById('sigMsg');
+          m.textContent = 'Signing enabled (key ' + (fullKeyId || 'unknown') + ')';
+          m.style.color = '#0a7c39';
+          const b = document.getElementById('btnEnable');
+          if (b) {
+            b.disabled = true;
+            b.textContent = '✓ Enabled';
+          }
+
+        }
+      } catch (e) {
+        console.error('Signing status check failed', e);
+      }
+    }
+
+    function encodeSecretHeader(value) {
+      const text = String(value || '');
+      if (!text) return '';
+      try {
+        return globalThis.btoa(unescape(encodeURIComponent(text)));
+      } catch (_) {
+        return '';
+      }
+    }
+
+    async function enableSigning() {
+      const p = document.getElementById('sig_pass').value.trim();
+      const msg = document.getElementById('sigMsg');
+      const btn = document.getElementById('btnEnable');
+
+      msg.textContent = '';
+
+      const n = document.getElementById('sig_name').value.trim();
+      const e = document.getElementById('sig_email').value.trim();
+
+      if (!n || !e) {
+        msg.textContent = 'Enter the Git user name and verified GitHub email.';
+        msg.style.color = '#b00020';
+        return;
+      }
+
+      // Show loading spinner on button
+      const originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>Enabling...</span>';
+
+      try {
+        const formBody = new URLSearchParams({
+          git_name: n,
+          git_email: e
+        }).toString();
+        const headers = { 'X-CSRFToken': getCsrfTokenFromMeta(), 'content-type': 'application/x-www-form-urlencoded' };
+        const encoded = encodeSecretHeader(p || '');
+        if (encoded) headers['X-GPG-Key-Passphrase'] = encoded;
+
+        const res = await fetch('/signing/enable', {
+          method: 'POST',
+          headers,
+          body: formBody
+        });
+        const js = await res.json();
+
+        if (js && js.ok) {
+          const fullKeyId = js.keyid || js.signingkey || '';
+          applyKeyIdDisplay(fullKeyId);
+
+          msg.textContent = 'Signing enabled (key ' + (fullKeyId || 'unknown') + ')';
+          msg.style.color = '#0a7c39';
+
+          const next = document.getElementById('btnNextToWizard');
+          next.disabled = false;
+          next.style.display = '';
+
+          next.removeAttribute('title');
+          next.onclick = () => {
+            sessionStorage.setItem('keymat_step', '1');
+            location.href = '/wizard';
+          };
+        } else {
+          msg.textContent = (js && js.error) ? js.error : 'Failed to enable signing';
+          msg.style.color = '#b00020';
+        }
+      } catch (err) {
+        console.error('Error enabling signing', err);
+        msg.textContent = 'Error enabling signing';
+        msg.style.color = '#b00020';
+      } finally {
+        // Restore button state
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+      }
+    }
+
+    document.getElementById('btnEnable').addEventListener('click', enableSigning);
+    // Restore previously entered identity (local only)
+    try {
+      const n = sessionStorage.getItem('sig_name') || '';
+      const e = sessionStorage.getItem('sig_email') || '';
+      if (n && document.getElementById('sig_name') && !document.getElementById('sig_name').value) document.getElementById('sig_name').value = n;
+      if (e && document.getElementById('sig_email') && !document.getElementById('sig_email').value) document.getElementById('sig_email').value = e;
+    } catch (e) { console.error(e); }
+
+    // Persist identity while navigating back/next
+    const _nEl = document.getElementById('sig_name');
+    const _eEl = document.getElementById('sig_email');
+    if (_nEl) _nEl.addEventListener('input', () => {
+      try { sessionStorage.setItem('sig_name', _nEl.value || ''); } catch (e) { console.error(e); }
+    });
+    if (_eEl) _eEl.addEventListener('input', () => {
+      try { sessionStorage.setItem('sig_email', _eEl.value || ''); } catch (e) { console.error(e); }
+    });
+
+    // Check Status button removed; keep auto status check on load
+    if (document.readyState === 'loading') {
+      globalThis.addEventListener('DOMContentLoaded', getStatus, { once: true });
+    } else {
+      getStatus();
+    }
+  </script>
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+  <script nonce="{{ g.nonce }}">
+    // Smart stepper detection
+    (function () {
+      // Check localStorage for path (set by step2 pages)
+      const gpgPath = localStorage.getItem('gpgPath') || 'existing'; // default to existing (4 steps)
+
+      if (gpgPath === 'new') {
+        // Show 5-step stepper (NEW KEY path)
+        document.getElementById('stepper-5-steps').style.display = 'block';
+        document.getElementById('stepper-4-steps').style.display = 'none';
+
+        // Set progress bar for step 4 of 5 (75%)
+        const progressBar = document.getElementById('stepProgress5');
+        if (progressBar) {
+          setTimeout(() => {
+            progressBar.style.width = '75%';
+          }, 100);
+        }
+      } else {
+        // Show 4-step stepper (EXISTING KEY path)
+        document.getElementById('stepper-5-steps').style.display = 'none';
+        document.getElementById('stepper-4-steps').style.display = 'block';
+
+        // Set progress bar for step 3 of 4 (66%)
+        const progressBar = document.getElementById('stepProgress4');
+        if (progressBar) {
+          setTimeout(() => {
+            progressBar.style.width = '66%';
+          }, 100);
+        }
+      }
+    })();
+  </script>
+
+
+
+
+  <script nonce="{{ g.nonce }}">
+    function getCsrfTokenFromMeta() {
+      var meta = document.querySelector('meta[name="csrf-token"]');
+      return meta ? meta.getAttribute('content') : '';
+    }
+  </script>
+
+
+  <script nonce="{{ g.nonce }}">
+    (function () {
+      const actionHandlers = {
+        clearPemPassphrase(el) {
+          if (typeof clearPemPassphrase === 'function') {
+            clearPemPassphrase();
+          }
+        },
+        savePemPassphrase(el) {
+          if (typeof savePemPassphrase === 'function') {
+            savePemPassphrase();
+          }
+        },
+        nextStep(el) {
+          if (typeof nextStep === 'function') {
+            const arg = el.dataset.arg;
+            nextStep(arg ? Number.parseInt(arg, 10) : undefined);
+          }
+        },
+        addCertificate(el) {
+          if (typeof addCertificate === 'function') {
+            addCertificate();
+          }
+        },
+        generateCerts(el) {
+          if (typeof generateCerts === 'function') {
+            generateCerts();
+          }
+        },
+        setBusy(el) {
+          if (typeof setBusy === 'function') {
+            const label = el.dataset.label || 'Working...';
+            setBusy(el, label);
+          }
+        },
+        toggleSignerPass(el) {
+          const wrap = el.closest('.pass-wrap');
+          if (!wrap) return;
+          const input = wrap.querySelector('.signer-key-pass');
+          if (!input) return;
+          input.type = input.type === 'password' ? 'text' : 'password';
+        },
+        removeParent(el) {
+          if (el.parentElement) {
+            el.parentElement.remove();
+          }
+        },
+        copyFromBase64(el) {
+          if (typeof copyFromBase64 === 'function') {
+            const b = el.dataset.b;
+            copyFromBase64(b);
+          }
+        },
+        downloadFromBase64(el) {
+          if (typeof downloadFromBase64 === 'function') {
+            const name = el.dataset.name || 'download.txt';
+            const b64 = el.dataset.b;
+            downloadFromBase64(name, b64);
+          }
+        },
+        validateUP(el) {
+          if (typeof validateUP === 'function') {
+            validateUP();
+          }
+        },
+        clearFileInput(el) {
+          if (typeof clearFileInput === 'function') {
+            const target = el.dataset.target;
+            clearFileInput(target);
+          }
+        },
+      };
+
+      document.addEventListener('click', function (ev) {
+        const el = ev.target.closest('[data-nav],[data-click]');
+        if (!el) return;
+
+        const href = el.dataset.nav;
+        if (href) {
+          globalThis.location.href = href;
+          return;
+        }
+
+        const action = el.dataset.click;
+        if (!action) return;
+
+        const handler = actionHandlers[action];
+        if (typeof handler !== 'function') return;
+
+        try {
+          handler(el);
+        } catch (e) {
+          console.error('click handler failed', e);
+        }
+      });
+    }());
+  </script>
+
+</body>
+
+</html>

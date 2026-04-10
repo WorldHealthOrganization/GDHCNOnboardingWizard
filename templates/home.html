@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="{{ csrf }}" name="csrf-token"/>
+
+<title>WHO Onboarding Wizard - Home</title>
+<style>
+  /* ---------------------- THEME BASE STYLES ---------------------- */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+    background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* NAVBAR */
+  .navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 20px 40px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    backdrop-filter: blur(10px);
+    margin: -24px -24px 24px -24px;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .navbar .logo {
+    font-size: 24px;
+    font-weight: 700;
+    color: #00477d;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+    display: inline-block;
+  }
+
+  .navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .navbar a {
+    color: #00477d;
+    text-decoration: none;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid rgba(11, 61, 145, 0.15);
+    background: rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s;
+  }
+
+  .navbar a:hover {
+    background: #00477d;
+    color: #fff;
+  }
+
+  .lang-select {
+    padding: 6px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(148, 163, 184, 0.7);
+    background: #f9fafb;
+    font-size: 13px;
+    font-weight: 500;
+    color: #111827;
+  }
+
+  /* CONTAINER */
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .home-screen { margin-top: 12px; }
+
+  .home-header { text-align: center; margin-bottom: 60px; }
+  .home-header h1 {
+    font-size: 48px;
+    font-weight: 800;
+    color: #fff;
+    margin: 0 0 20px 0;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  }
+  .home-header p {
+    font-size: 20px;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0;
+    font-weight: 300;
+  }
+
+  .onboarding-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 40px;
+    margin-top: 40px;
+  }
+
+  .onboarding-card {
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 20px;
+    padding: 40px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s, box-shadow 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .onboarding-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+  }
+  .onboarding-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  }
+
+  .card-icon { font-size: 64px; margin-bottom: 20px; }
+  .card-title { font-size: 32px; font-weight: 700; color: #333; margin: 0 0 16px 0; }
+  .card-description { font-size: 16px; color: #666; line-height: 1.6; margin-bottom: 24px; }
+
+  .card-steps { text-align: left; margin: 24px 0; }
+  .card-steps-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    color: #555;
+    font-size: 14px;
+  }
+  .step-item::before {
+    content: "✓";
+    width: 24px;
+    height: 24px;
+    background: #00477d;
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+
+  .card-button {
+    width: 100%;
+    padding: 16px 32px;
+    background: #00477d;
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(0, 71, 125, 0.4);
+  }
+  .card-button:hover {
+    box-shadow: 0 8px 24px rgba(0, 71, 125, 0.6);
+    transform: translateY(-1px);
+  }
+
+  
+  .startup-guide-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(3, 14, 33, 0.34);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 92px 20px 20px;
+    z-index: 9999;
+  }
+
+  .startup-guide-backdrop.is-hidden {
+    display: none;
+  }
+
+  .startup-guide-modal {
+    width: min(560px, 100%);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+    color: #0f172a;
+    border-radius: 22px;
+    border: 1px solid rgba(11, 61, 145, 0.12);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+    padding: 22px;
+  }
+
+  .startup-guide-header {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+  }
+
+  .startup-guide-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #0b3d91 0%, #2563eb 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex: 0 0 auto;
+    box-shadow: 0 10px 24px rgba(11, 61, 145, 0.24);
+  }
+
+  .startup-guide-kicker {
+    display: inline-flex;
+    background: #e0f2fe;
+    color: #00477d;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .startup-guide-header h2 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    color: #0b3d91;
+    line-height: 1.25;
+  }
+
+  .startup-guide-subtitle {
+    margin: 0;
+    color: #475569;
+    line-height: 1.55;
+    font-size: 14px;
+  }
+
+  .startup-guide-panel {
+    margin-top: 16px;
+    background: rgba(255, 255, 255, 0.82);
+    border: 1px solid rgba(11, 61, 145, 0.10);
+    border-radius: 18px;
+    padding: 16px;
+  }
+
+  .startup-guide-panel h3 {
+    margin: 0 0 10px;
+    color: #0b3d91;
+    font-size: 15px;
+  }
+
+  .startup-guide-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 9px;
+  }
+
+  .startup-guide-list li {
+    position: relative;
+    padding-left: 28px;
+    color: #334155;
+    line-height: 1.5;
+    font-size: 14px;
+  }
+
+  .startup-guide-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #00477d;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  .startup-guide-note {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: #eef6ff;
+    border: 1px solid rgba(37, 99, 235, 0.14);
+    color: #334155;
+    line-height: 1.55;
+    font-size: 13px;
+  }
+
+  .startup-guide-actions {
+    margin-top: 16px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .startup-guide-ok {
+    width: auto;
+    min-width: 120px;
+    padding-inline: 24px;
+  }
+
+
+.onboarding-choice-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 14, 33, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 10000;
+}
+
+.onboarding-choice-backdrop.is-hidden {
+  display: none;
+}
+
+.onboarding-choice-modal {
+  width: min(480px, 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  color: #0f172a;
+  border-radius: 20px;
+  border: 1px solid rgba(11, 61, 145, 0.12);
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+  padding: 22px;
+}
+
+.onboarding-choice-head {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.onboarding-choice-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0b3d91 0%, #2563eb 100%);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex: 0 0 auto;
+  box-shadow: 0 10px 24px rgba(11, 61, 145, 0.24);
+}
+
+.onboarding-choice-kicker {
+  display: inline-flex;
+  background: #e0f2fe;
+  color: #00477d;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.onboarding-choice-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  color: #0b3d91;
+  line-height: 1.25;
+}
+
+.onboarding-choice-text {
+  margin: 0;
+  color: #475569;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.onboarding-choice-note {
+  margin-top: 16px;
+  padding: 12px 14px;
+  background: rgba(11, 61, 145, 0.08);
+  border: 1px solid rgba(11, 61, 145, 0.12);
+  border-radius: 14px;
+  color: #0f3d91;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.onboarding-choice-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.onboarding-choice-secondary {
+  width: auto;
+  min-width: 120px;
+  padding-inline: 24px;
+  background: #ffffff;
+  color: #0b3d91;
+  border: 1px solid rgba(11, 61, 145, 0.18);
+  box-shadow: 0 6px 14px rgba(15, 23, 42, 0.08);
+}
+
+.onboarding-choice-secondary:hover {
+  background: #f8fbff;
+}
+
+.onboarding-choice-primary {
+  width: auto;
+  min-width: 156px;
+  padding-inline: 24px;
+}
+
+
+  @media (max-width: 768px) {
+    .navbar { padding: 15px 20px; flex-direction: column; gap: 12px; }
+    .navbar .logo { font-size: 20px; }
+    .home-header h1 { font-size: 32px; }
+    .home-header p { font-size: 16px; }
+    .onboarding-cards { grid-template-columns: 1fr; gap: 24px; }
+    .onboarding-card { padding: 30px 24px; }
+    .startup-guide-backdrop { padding-top: 78px; }
+    .startup-guide-modal { padding: 18px; }
+  }
+
+  @media (max-width: 480px) {
+    .startup-guide-backdrop { padding-top: 70px; }
+    .startup-guide-header { flex-direction: column; }
+    .startup-guide-icon { width: 40px; height: 40px; font-size: 20px; }
+  }
+
+</style>
+
+<link rel="stylesheet" href="/static/css/transparency.css"/>
+<script src="/static/js/transparency.js" defer></script>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+  <div class="logo">
+    <img src="{{ url_for('static', filename='who-emblem.png') }}"
+         alt="WHO emblem"
+         class="logo-icon">
+    <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+  </div>
+
+  <div class="navbar-right">
+    <a data-i18n="nav.home" href="/">Home</a>
+    <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+      <option value="en" selected>English</option>
+      <option value="ar">العربية</option>
+      <option value="zh">中文</option>
+      <option value="fr">Français</option>
+      <option value="ru">Русский</option>
+      <option value="es">Español</option>
+    </select>
+  </div>
+</div>
+
+
+<div id="startup-guide-backdrop" class="startup-guide-backdrop is-hidden" aria-hidden="true">
+  <div class="startup-guide-modal" role="dialog" aria-modal="true" aria-labelledby="startup-guide-title">
+    <div class="startup-guide-header">
+      <div class="startup-guide-icon" aria-hidden="true">ℹ</div>
+      <div>
+        <div class="startup-guide-kicker" data-i18n="home.guide.kicker">Before you start</div>
+        <h2 id="startup-guide-title" data-i18n="home.guide.title">Quick onboarding checklist</h2>
+        <p class="startup-guide-subtitle" data-i18n="home.guide.subtitle">Please confirm these prerequisites before you begin onboarding.</p>
+      </div>
+    </div>
+
+    <section class="startup-guide-panel">
+      <h3 data-i18n="home.guide.prereqTitle">Prerequisites</h3>
+      <ul class="startup-guide-list">
+        <li data-i18n="home.guide.prereq1">GitHub account is already created</li>
+        <li data-i18n="home.guide.prereq2">GitHub personal access token (PAT) is ready</li>
+        <li data-i18n="home.guide.prereq3">Participant code is ready in 3-letter format, for example XXC</li>
+        <li data-i18n="home.guide.prereq4">Domain information is available for the onboarding request</li>
+        <li data-i18n="home.guide.prereq5">Environment: DEV or UAT</li>
+      </ul>
+    </section>
+
+    <p class="startup-guide-note" data-i18n="home.guide.note">For user guidance, click on the Help button in the top menu bar, then click on User Guidance.</p>
+
+    <div class="startup-guide-actions">
+      <button type="button" id="startup-guide-ok" class="card-button startup-guide-ok" data-i18n="home.guide.ok">OK</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="onboarding-choice-backdrop" class="onboarding-choice-backdrop is-hidden" aria-hidden="true">
+  <div class="onboarding-choice-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-choice-title">
+    <div class="onboarding-choice-head">
+      <div class="onboarding-choice-icon" aria-hidden="true">↺</div>
+      <div>
+        <div class="onboarding-choice-kicker" data-i18n="home.resume.kicker">Onboarding session</div>
+        <h2 id="onboarding-choice-title" class="onboarding-choice-title">Onboarding session found</h2>
+        <p id="onboarding-choice-text" class="onboarding-choice-text">Choose whether to continue your current onboarding or start a fresh one.</p>
+      </div>
+    </div>
+
+    <div id="onboarding-choice-note" class="onboarding-choice-note">Start fresh clears onboarding data, generated files, and signing context for this onboarding flow. Language and proxy settings stay unchanged.</div>
+
+    <div class="onboarding-choice-actions">
+      <button type="button" id="onboarding-choice-cancel" class="card-button onboarding-choice-secondary" data-i18n="home.resume.cancel">Cancel</button>
+      <button type="button" id="onboarding-choice-continue" class="card-button onboarding-choice-secondary" data-i18n="home.resume.continue">Continue onboarding</button>
+      <button type="button" id="onboarding-choice-fresh" class="card-button onboarding-choice-primary" data-i18n="home.resume.startFresh">Start fresh onboarding</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="home-screen">
+    <div class="home-header">
+      <h1 data-i18n="home.header.title">Welcome to WHO Onboarding</h1>
+      <p data-i18n="home.header.subtitle">
+        Secure certificate and key management made simple
+      </p>
+    </div>
+
+    <div class="onboarding-cards">
+      <!-- Onboarding Card -->
+      <div class="onboarding-card" data-nav="/pre-onboarding" data-onboarding-entry="1">
+        <div class="card-icon">🔑</div>
+        <h2 class="card-title" data-i18n="pre.title">Onboarding</h2>
+        <p class="card-description" data-i18n="pre.description">
+          Set up your GPG keys, generate certificate materials, prepare your repository,
+          invite the tng-bot collaborator, and send the onboarding request email.
+        </p>
+        <div class="card-steps">
+          <div class="card-steps-title" data-i18n="pre.stepsTitle">What you'll do:</div>
+                    <div class="step-item" data-i18n="pre.step1">Set up repository (use existing or create new)</div>
+          <div class="step-item" data-i18n="pre.step2">Generate or import GPG key</div>
+          <div class="step-item" data-i18n="pre.step3">
+            Generate certificate material (SCA, TLS, UP, etc.)
+          </div>
+          <div class="step-item" data-i18n="pre.step4">
+            Push onboarding folder to Git repository &amp; invite tng-bot user
+          </div>
+          <div class="step-item" data-i18n="pre.step5">
+            Prepare onboarding / participation request email
+          </div>
+        </div>
+        <button class="card-button" data-i18n="pre.button">
+          Start Onboarding →
+        </button>
+      </div>
+
+      <!-- Post-Onboarding Card -->
+      <div class="onboarding-card" data-nav="/post-onboarding">
+        <div class="card-icon">📦</div>
+        <h2 class="card-title" data-i18n="post.title">Post-Onboarding</h2>
+        <p class="card-description" data-i18n="post.description">
+          Generate DSC &amp; CMS packages and upload DSC following WHO guidelines
+          using the Upload DSC certificate service.
+        </p>
+        <div class="card-steps">
+          <div class="card-steps-title" data-i18n="post.stepsTitle">What you'll do:</div>
+          <div class="step-item" data-i18n="post.step1">Generate DSC &amp; CMS package</div>
+          <div class="step-item" data-i18n="post.step2">Upload DSC certificate</div>
+        </div>
+        <button class="card-button" data-i18n="post.button">
+          Start Post-Onboarding →
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+<script nonce="{{ g.nonce }}">
+(function () {
+  const actionHandlers = {
+    clearPemPassphrase(el) {
+      if (typeof clearPemPassphrase === 'function') {
+        clearPemPassphrase();
+      }
+    },
+    savePemPassphrase(el) {
+      if (typeof savePemPassphrase === 'function') {
+        savePemPassphrase();
+      }
+    },
+    nextStep(el) {
+      if (typeof nextStep === 'function') {
+        const arg = el.dataset.arg;
+        nextStep(arg ? Number.parseInt(arg, 10) : undefined);
+      }
+    },
+    addCertificate(el) {
+      if (typeof addCertificate === 'function') {
+        addCertificate();
+      }
+    },
+    generateCerts(el) {
+      if (typeof generateCerts === 'function') {
+        generateCerts();
+      }
+    },
+    setBusy(el) {
+      if (typeof setBusy === 'function') {
+        const label = el.dataset.label || 'Working...';
+        setBusy(el, label);
+      }
+    },
+    toggleSignerPass(el) {
+      const wrap = el.closest('.pass-wrap');
+      if (!wrap) return;
+      const input = wrap.querySelector('.signer-key-pass');
+      if (!input) return;
+      input.type = input.type === 'password' ? 'text' : 'password';
+    },
+    removeParent(el) {
+      if (el.parentElement) {
+        el.parentElement.remove();
+      }
+    },
+    copyFromBase64(el) {
+      if (typeof copyFromBase64 === 'function') {
+        const b = el.dataset.b;
+        copyFromBase64(b);
+      }
+    },
+    downloadFromBase64(el) {
+      if (typeof downloadFromBase64 === 'function') {
+        const name = el.dataset.name || 'download.txt';
+        const b64 = el.dataset.b;
+        downloadFromBase64(name, b64);
+      }
+    },
+    validateUP(el) {
+      if (typeof validateUP === 'function') {
+        validateUP();
+      }
+    },
+    clearFileInput(el) {
+      if (typeof clearFileInput === 'function') {
+        const target = el.dataset.target;
+        clearFileInput(target);
+      }
+    },
+    closeGpgModal(el) {
+      if (typeof closeGpgModal === 'function') {
+        closeGpgModal();
+      }
+    },
+  };
+
+
+  const startupGuideBackdrop = document.getElementById('startup-guide-backdrop');
+  const startupGuideOk = document.getElementById('startup-guide-ok');
+  const startupGuideSessionKey = 'home_startup_guide_seen';
+  const onboardingChoiceBackdrop = document.getElementById('onboarding-choice-backdrop');
+  const onboardingChoiceTitle = document.getElementById('onboarding-choice-title');
+  const onboardingChoiceText = document.getElementById('onboarding-choice-text');
+  const onboardingChoiceNote = document.getElementById('onboarding-choice-note');
+  const onboardingChoiceContinue = document.getElementById('onboarding-choice-continue');
+  const onboardingChoiceFresh = document.getElementById('onboarding-choice-fresh');
+  const onboardingChoiceCancel = document.getElementById('onboarding-choice-cancel');
+  let pendingContinueUrl = '/pre-onboarding';
+
+  function translate(key, fallback) {
+    try {
+      return (globalThis.I18N && typeof globalThis.I18N.t === 'function') ? globalThis.I18N.t(key, fallback) : (fallback || key);
+    } catch {
+      return fallback || key;
+    }
+  }
+
+  function updateCsrfToken(token) {
+    const clean = String(token || '').trim();
+    if (!clean) return;
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) meta.setAttribute('content', clean);
+  }
+
+  function clearOnboardingClientState() {
+    const sessionKeys = [
+      'repo_mode',
+      'repo_url',
+      'repo_iso3',
+      'repo_env',
+      'gitpush_branch',
+      'gitpush_message',
+      'auto_download_logs_on_onboarding',
+      'sig_name',
+      'sig_email',
+      'keymat_step',
+      'wizard_step3_info_seen',
+    ];
+    const localKeys = ['gpgPath'];
+
+    try { sessionKeys.forEach(function (key) { sessionStorage.removeItem(key); }); } catch { /* ignore */ }
+    try { localKeys.forEach(function (key) { localStorage.removeItem(key); }); } catch { /* ignore */ }
+  }
+
+  async function fetchOnboardingState() {
+    const response = await fetch('/api/onboarding/state', {
+      method: 'GET',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { 'Accept': 'application/json' },
+    });
+    const payload = await response.json().catch(function () { return {}; });
+    if (!response.ok || !payload || !payload.ok) {
+      throw new Error((payload && (payload.error || payload.details)) || 'Unable to read onboarding state.');
+    }
+    return payload;
+  }
+
+  function closeOnboardingChoice() {
+    if (!onboardingChoiceBackdrop) return;
+    onboardingChoiceBackdrop.classList.add('is-hidden');
+    onboardingChoiceBackdrop.setAttribute('aria-hidden', 'true');
+  }
+
+  function openOnboardingChoice(state) {
+    if (!onboardingChoiceBackdrop) return;
+    const inProgress = state && state.status === 'in_progress';
+    const completed = state && state.status === 'completed';
+    pendingContinueUrl = (state && state.continue_url) ? state.continue_url : '/pre-onboarding';
+
+    if (onboardingChoiceTitle) {
+      onboardingChoiceTitle.textContent = inProgress
+        ? translate('home.resume.title', 'Onboarding session found')
+        : translate('home.resume.completedTitle', 'Previous onboarding completed');
+    }
+    if (onboardingChoiceText) {
+      onboardingChoiceText.textContent = inProgress
+        ? translate('home.resume.inProgressMessage', 'You already have an onboarding session in progress. Continue from where you left off or start a fresh onboarding.')
+        : translate('home.resume.completedMessage', 'Your previous onboarding flow is complete. Start a fresh onboarding to avoid reusing old data.');
+    }
+    if (onboardingChoiceNote) {
+      onboardingChoiceNote.textContent = translate('home.resume.note', 'Start fresh clears onboarding data, generated files, and signing context for this onboarding flow. Language and proxy settings stay unchanged.');
+    }
+    if (onboardingChoiceContinue) {
+      onboardingChoiceContinue.style.display = inProgress ? '' : 'none';
+      onboardingChoiceContinue.textContent = translate('home.resume.continue', 'Continue onboarding');
+    }
+    if (onboardingChoiceFresh) {
+      onboardingChoiceFresh.textContent = completed
+        ? translate('home.resume.startNew', 'Start new onboarding')
+        : translate('home.resume.startFresh', 'Start fresh onboarding');
+    }
+    if (onboardingChoiceCancel) {
+      onboardingChoiceCancel.textContent = translate('home.resume.cancel', 'Cancel');
+    }
+
+    onboardingChoiceBackdrop.classList.remove('is-hidden');
+    onboardingChoiceBackdrop.setAttribute('aria-hidden', 'false');
+  }
+
+  async function startFreshOnboarding() {
+    const response = await fetch('/session/onboarding/reset', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {
+        'Accept': 'application/json',
+        'X-CSRFToken': (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''),
+      },
+    });
+    const payload = await response.json().catch(function () { return {}; });
+    if (!response.ok || !payload || !payload.ok) {
+      throw new Error((payload && (payload.error || payload.details)) || 'Unable to start a fresh onboarding.');
+    }
+    updateCsrfToken(payload.new_csrf);
+    clearOnboardingClientState();
+    globalThis.location.href = payload.redirect || '/pre-onboarding';
+  }
+
+  if (startupGuideBackdrop) {
+    let shouldShowGuide = true;
+    try {
+      shouldShowGuide = sessionStorage.getItem(startupGuideSessionKey) !== '1';
+    } catch {
+      shouldShowGuide = true;
+    }
+
+    if (shouldShowGuide) {
+      startupGuideBackdrop.classList.remove('is-hidden');
+      startupGuideBackdrop.setAttribute('aria-hidden', 'false');
+      try {
+        sessionStorage.setItem(startupGuideSessionKey, '1');
+      } catch {
+        /* ignore */
+      }
+    }
+  }
+
+  if (startupGuideOk && startupGuideBackdrop) {
+    startupGuideOk.addEventListener('click', function () {
+      startupGuideBackdrop.classList.add('is-hidden');
+      startupGuideBackdrop.setAttribute('aria-hidden', 'true');
+    });
+  }
+
+  if (onboardingChoiceCancel) {
+    onboardingChoiceCancel.addEventListener('click', closeOnboardingChoice);
+  }
+  if (onboardingChoiceContinue) {
+    onboardingChoiceContinue.addEventListener('click', function () {
+      closeOnboardingChoice();
+      globalThis.location.href = pendingContinueUrl || '/pre-onboarding';
+    });
+  }
+  if (onboardingChoiceFresh) {
+    onboardingChoiceFresh.addEventListener('click', async function () {
+      onboardingChoiceFresh.disabled = true;
+      const originalText = onboardingChoiceFresh.textContent;
+      onboardingChoiceFresh.textContent = translate('home.resume.freshProgress', 'Preparing new onboarding...');
+      try {
+        await startFreshOnboarding();
+      } catch (error) {
+        console.error(error);
+        onboardingChoiceFresh.disabled = false;
+        onboardingChoiceFresh.textContent = originalText;
+      }
+    });
+  }
+  if (onboardingChoiceBackdrop) {
+    onboardingChoiceBackdrop.addEventListener('click', function (event) {
+      if (event.target === onboardingChoiceBackdrop) {
+        closeOnboardingChoice();
+      }
+    });
+  }
+
+  fetchOnboardingState().then(function (state) {
+    if (state && state.status === 'not_started') {
+      clearOnboardingClientState();
+    }
+  }).catch(function (error) {
+    console.error(error);
+  });
+
+  document.addEventListener('click', function (ev) {
+    const el = ev.target.closest('[data-nav],[data-click]');
+    if (!el) return;
+
+    const href = el.dataset.nav;
+    if (href) {
+      if (el.dataset.onboardingEntry === '1') {
+        ev.preventDefault();
+        fetchOnboardingState().then(function (state) {
+          if (!state || state.status === 'not_started') {
+            clearOnboardingClientState();
+            globalThis.location.href = href;
+            return;
+          }
+          openOnboardingChoice(state);
+        }).catch(function (error) {
+          console.error(error);
+          globalThis.location.href = href;
+        });
+        return;
+      }
+      globalThis.location.href = href;
+      return;
+    }
+
+    const action = el.dataset.click;
+    if (!action) return;
+
+    const handler = actionHandlers[action];
+    if (typeof handler !== 'function') return;
+
+    try {
+      handler(el);
+    } catch (e) {
+      console.error('click handler failed', e);
+    }
+  });
+}());
+</script>
+
+</body>
+</html>

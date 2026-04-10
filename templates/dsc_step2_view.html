@@ -1,0 +1,158 @@
+{% extends 'dsc_base.html' %}
+{% set dsc_step = 3 %}
+{% block content %}
+<div class="container"><div class="card">
+  <div class="step-title" data-i18n="dsc.step2_view.title">Step 3: DSC — Generated Files</div>
+
+  {% if not has_dsc %}
+    <p class="note" data-i18n="dsc.step2_view.no_dsc">
+      No DSC found for this session. Please go back and generate the DSC first.
+    </p>
+    <div class="actions between">
+      <a class="btn secondary"
+         href="{{ url_for('dsc.dsc_step1') }}"
+         data-i18n="dsc.btn.back_step">
+        Back
+      </a>
+      <a class="btn"
+         href="{{ url_for('dsc.dsc_step4') }}"
+         data-i18n="dsc.step2_view.btn_next">
+        Next
+      </a>
+    </div>
+  {% else %}
+
+  <!-- PEM file with big masked box -->
+  <div class="card-sec" style="margin-bottom:18px">
+    <div class="hdr" style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+      <label class="boxlabel"
+             for="pem_box"
+             style="margin:0;flex:1"
+             data-i18n="dsc.step2_view.pem_label">
+        DSC.pem (masked)
+      </label>
+      <a id="dl_pem"
+         class="btn"
+         href="{{ url_for('dsc.raw', name='DSC.pem') }}"
+         data-i18n="dsc.common.download">
+        Download
+      </a>
+      <button id="copy_pem"
+              type="button"
+              class="btn"
+              data-i18n="dsc.common.copy">
+        Copy
+      </button>
+    </div>
+    <textarea id="pem_box"
+              class="box pem-tight"
+              readonly
+              style="width:100%;height:380px;font-family:monospace;font-size:13px;white-space:pre;line-height:1.2;border:1px solid #d0d8e8;border-radius:8px;padding:10px"></textarea>
+  </div>
+
+  <!-- Non-PEM: show only name + Copy / Download (prefer encrypted key if exists) -->
+  <div class="card-sec" style="margin-bottom:18px">
+    <div class="hdr" style="display:flex;align-items:center;gap:12px">
+      <span id="key_label"
+        {% if has_enc %}
+          data-i18n="dsc.step2_view.key_label_enc"
+        {% elif has_plain %}
+          data-i18n="dsc.step2_view.key_label_plain"
+        {% else %}
+          data-i18n="dsc.step2_view.key_label_none"
+        {% endif %}>
+        {% if has_enc %}
+          DSC.key.enc
+        {% elif has_plain %}
+          DSC.key
+        {% else %}
+          DSC.key
+        {% endif %}
+      </span>
+      <form method="post" action="{% if has_enc %}{{ url_for('dsc.secret_download', name='DSC.key.enc') }}{% elif has_plain %}{{ url_for('dsc.secret_download', name='DSC.key') }}{% else %}#{% endif %}" style="display:inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf }}">
+        <button id="dl_key"
+           class="btn"
+           type="submit"
+           {% if not (has_enc or has_plain) %}disabled{% endif %}
+           data-i18n="dsc.common.download">
+          Download
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="actions between">
+    <a class="btn secondary"
+       href="{{ url_for('dsc.dsc_step1') }}"
+       data-i18n="dsc.btn.back_step">
+      Back
+    </a>
+    <a class="btn"
+       href="{{ url_for('dsc.dsc_step4') }}"
+       data-i18n="dsc.step2_view.btn_next">
+      Next
+    </a>
+  </div>
+
+  {% endif %}
+</div></div>
+
+<script nonce="{{ g.nonce }}">
+function getCsrfTokenFromMeta() {
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  return meta ? meta.getAttribute('content') : '';
+}
+
+function initDscStep2View() {
+  const g = globalThis;
+
+  const pemRawUrl = "{{ url_for('dsc.raw', name='DSC.pem') }}";
+  const pemDlUrl  = "{{ url_for('dsc.dl',  name='DSC.pem') }}";
+
+  // Fill masked DSC.pem
+  fetch(pemRawUrl, {
+    headers: { 'X-CSRFToken': getCsrfTokenFromMeta() },
+    credentials: 'same-origin'
+  })
+    .then(function(response) { return response.text(); })
+    .then(function(txt) {
+      var box = document.getElementById('pem_box');
+      if (box) {
+        box.value = (g.maskPemFirstLast ? g.maskPemFirstLast(txt) : txt);
+        if (g.autosize) {
+          g.autosize(box);
+        }
+      }
+    })
+    .catch(function(e) {
+      console.error('Failed to load DSC.pem', e);
+    });
+
+  // Copy PEM (full raw) – handled by dsc_base click handler
+  var copyPemBtn = document.getElementById('copy_pem');
+  if (copyPemBtn) {
+    copyPemBtn.dataset.rawUrl = pemRawUrl;
+  }
+
+  // Download PEM
+  var dlPem = document.getElementById('dl_pem');
+  if (dlPem) {
+    dlPem.href = pemDlUrl;
+    dlPem.setAttribute('download', 'DSC.pem');
+  }
+
+  var cmsUrl = "{{ url_for('dsc.raw', name='DSC_cms.b64') }}";
+  var cpCms = document.getElementById('copy_cms');
+  if (cpCms) {
+    cpCms.dataset.rawUrl = cmsUrl;
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initDscStep2View);
+} else {
+  initDscStep2View();
+}
+</script>
+{% endblock %}

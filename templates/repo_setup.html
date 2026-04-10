@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Repository Setup - Step 1</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf }}" />
+  <link rel="stylesheet" href="/static/css/wizard_status.css" />
+
+  <style>
+    /* Match the main wizard theme used across the onboarding flow. */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+      color: #f9fafb;
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 22px;
+      color: #00477d;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      display: inline-block;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      border: 1px solid rgba(11, 61, 145, 0.15);
+    }
+
+    .navbar a:hover {
+      background: rgba(11, 61, 145, 0.06);
+    }
+
+    .lang-select {
+      width: auto;
+      min-width: 110px;
+      max-width: 140px;
+      border-radius: 999px;
+      padding: 6px 10px;
+      border: 1px solid rgba(148, 163, 184, .7);
+      font-size: 13px;
+      font-weight: 600;
+      background: #f9fafb;
+      color: #111827;
+      flex: 0 0 auto;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 6px 40px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, .12);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 14px 35px rgba(15, 23, 42, .22);
+      color: #111827;
+    }
+
+    .title {
+      margin: 0 0 6px 0;
+      font-size: 22px;
+      color: #0b3d91;
+    }
+
+    .subtitle {
+      margin: 0 0 16px 0;
+      color: #4b5563;
+      font-size: 13px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin: 10px 0 6px;
+      color: #374151;
+      font-size: 13px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+    }
+
+    textarea {
+      width: 100%;
+    }
+
+    input[readonly] {
+      background: #f3f4f6;
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .radio {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-weight: 700;
+      color: #374151;
+      font-size: 13px;
+    }
+
+    .info-box {
+      background: #f9fafb;
+      border: 1px solid rgba(15, 23, 42, .12);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .info-box-title {
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: #0b3d91;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .form-col {
+      flex: 1;
+      min-width: 260px;
+    }
+
+    .actions {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #0b3d91;
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(11, 61, 145, .25);
+      transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .btn.btn-ready {
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 50%, #38bdf8 100%);
+      box-shadow: 0 12px 26px rgba(37, 99, 235, .40);
+    }
+
+    .btn.btn-secondary {
+      background: linear-gradient(135deg, #0b3d91 0%, #2563eb 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 10px 24px rgba(11, 61, 145, .22);
+    }
+
+    .status {
+      margin-top: 10px;
+      color: #6b7280;
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    .status.ok {
+      color: #065f46;
+    }
+
+    .status.err {
+      color: #991b1b;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    #iso3 {
+      text-transform: uppercase;
+    }
+
+    #repoPat {
+      width: 100%;
+    }
+
+    .input-with-button {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .input-with-button input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    #repoPat {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+  </style>
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy
+        Settings</a>
+      <select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Tracker does not show Repo step because repository setup is a prerequisite before the visible wizard steps. -->
+  {% include "_wizard_status.html" %}
+  <div class="ws-progress">
+    <div class="ws-bar"></div>
+  </div>
+
+  <div class="page">
+    <div class="card">
+      <h1 class="title" data-i18n="repo.title">Repository setup</h1>
+      <p class="subtitle" data-i18n="repo.subtitle">Choose an existing GitHub repository, or create a new private
+        repository automatically.</p>
+
+      <label data-i18n="repo.mode.label">Repository mode</label>
+      <div class="radio-row">
+        <label class="radio" style="white-space: nowrap;"><input type="radio" name="repoMode" value="existing"
+            checked><span data-i18n="repo.mode.existing">Use existing repository</span></label>
+        <label class="radio" style="white-space: nowrap;"><input type="radio" name="repoMode" value="new"><span
+            data-i18n="repo.mode.new">Create new private repository</span></label>
+      </div>
+
+      <div id="existingRepoBox" style="margin-top:10px">
+        <label for="repoUrl" data-i18n="repo.existing.label">Repository (HTTPS clone URL)</label>
+        <input id="repoUrl" class="mono" placeholder="https://github.com/&lt;user&gt;/&lt;repo&gt;.git"
+          data-i18n="repo.existing.placeholder" data-i18n-placeholder value="{{ repo or '' }}" />
+        <div class="status" id="existingHint">
+          <span data-i18n="repo.existing.hint1">If the repo name contains DEV or UAT (for example:</span>
+          <span class="mono">tng-participant-DEV-XXC</span>
+          <span data-i18n="repo.existing.hint2">), the environment will be auto-detected. Otherwise you'll choose it
+            later.</span>
+        </div>
+      </div>
+
+      <div id="newRepoBox" class="info-box" style="display:none">
+        <div class="info-box-title">
+          <span aria-hidden="true">🧩</span>
+          <span data-i18n="repo.new.title">Create new private repo</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-col">
+            <label for="envSelect" data-i18n="repo.new.env.label">Environment</label>
+            <select id="envSelect">
+              <option value="" data-i18n="repo.new.env.select">-- Select --</option>
+              <option value="DEV" {% if env=='DEV' %}selected{% endif %}>DEV</option>
+              <option value="UAT" {% if env=='UAT' %}selected{% endif %}>UAT</option>
+            </select>
+          </div>
+          <div class="form-col">
+            <label for="iso3" data-i18n="repo.new.iso.label">Participant code</label>
+            <input id="iso3" maxlength="3" pattern="[A-Za-z]{3}" placeholder="XXC" data-i18n="repo.new.iso.placeholder" data-i18n-placeholder
+              value="{{ repo_iso3|default('') }}" />
+          </div>
+        </div>
+
+        <label for="repoPat" data-i18n="repo.new.pat.label">GitHub PAT</label>
+        <input id="repoPat" type="password" autocomplete="off" placeholder="ghp_..."
+          data-i18n="repo.new.pat.placeholder" data-i18n-placeholder />
+
+        <label for="repoPreview" data-i18n="repo.new.preview.label">Repository URL (preview)</label>
+        <input id="repoPreview" class="mono" readonly />
+
+        <div class="actions" style="justify-content:flex-start">
+          <button id="createRepoBtn" class="btn" type="button" data-i18n="repo.new.createBtn">Create repository</button>
+          <div id="repoStatus" class="status"></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" type="button" id="btnBack" data-nav="/pre-onboarding">← <span
+            data-i18n="repo.back">Back</span></button>
+        <button class="btn" type="button" id="btnNext" disabled><span data-i18n="repo.next">Next → GPG
+            key</span></button>
+      </div>
+
+      <div id="mainStatus" class="status"></div>
+    </div>
+  </div>
+
+  <input type="hidden" id="initialRepoMode" value="{{ repo_mode|default('existing') }}" />
+
+  <script nonce="{{ g.nonce }}" src="/static/js/repo_setup.js"></script>
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+  <script src="/static/js/wizard_status.js" nonce="{{ g.nonce }}"></script>
+</body>
+
+</html>

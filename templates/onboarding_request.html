@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>Onboarding / Participation Request – WHO Onboarding Wizard</title>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="{{ csrf }}" name="csrf-token"/>
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self';
+               script-src 'self' 'nonce-{{ g.nonce }}';
+               style-src 'self' 'unsafe-inline';
+               img-src 'self' data:;
+               connect-src 'self';
+               font-src 'self' data:;
+               object-src 'none';
+               base-uri 'self';
+               form-action 'self';
+               frame-ancestors 'none';">
+
+<link rel="stylesheet" href="/static/css/wizard_status.css"/>
+<script src="/static/js/wizard_status.js" defer></script>
+
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+      color: #f9fafb; /* high contrast on dark background */
+    }
+
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.35);
+      border-radius: 16px 16px 0 0;
+      margin: -24px -24px 24px -24px;
+    }
+    .navbar .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 700;
+      color: #00477d;
+    }
+    .logo img {
+      width: 30px;
+      height: 30px;
+    }
+
+    .navbar-right{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+
+    .navbar a {
+      text-decoration: none;
+      color: #0b3d91;
+      font-weight: 600;
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(11, 61, 145, 0.18);
+      background: rgba(255,255,255,0.96);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+      transition: all 0.2s;
+    }
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .lang-select{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,0.7);
+      background:#f9fafb;
+      font-size:13px;
+      font-weight:500;
+      color:#111827;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.5);
+      color: #111827; /* ensure dark text on white container */
+    }
+
+    .wizard-header {
+      border-bottom: 1px solid #e5e7eb;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+    }
+
+    .badge-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 600;
+    }
+
+    .wizard-title {
+      margin-top: 10px;
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #111827;
+    }
+    .wizard-title span.emoji { font-size: 22px; }
+
+    .subtitle {
+      margin-top: 6px;
+      font-size: 14px;
+      color: #4b5563;
+    }
+    .subtitle strong { color: #111827; }
+
+    .alert-info {
+      display: flex;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #e8f0ff;
+      border-left: 4px solid #3367d6;
+      font-size: 13px;
+      color: #1f3b75;
+      margin-bottom: 18px;
+    }
+    .alert-info div:first-child {
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1;
+      margin-top: -1px;
+    }
+
+    /* Layout: single column */
+    .mail-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .mail-card {
+      border-radius: 14px;
+      border: 1px solid #e0e7ff;
+      background: #f9fbff;
+      padding: 16px 16px 18px;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .mail-header-row {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 8px;
+      row-gap: 6px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .mail-label {
+      font-size: 12px;
+      color: #6b7280;
+      text-align: right;
+      padding-right: 4px;
+      white-space: nowrap;
+    }
+
+    .mail-input {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #d0d7f5;
+      padding: 6px 9px;
+      font-size: 13px;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .mail-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+    }
+
+    .subject-input { font-weight: 600; }
+
+    .attachment-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0 14px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: #eef2ff;
+      border: 1px dashed #c5cbea;
+      font-size: 12px;
+    }
+    .attachment-label {
+      font-weight: 600;
+      color: #4b5563;
+      margin-right: 4px;
+    }
+    .attachment-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #d0d7f5;
+      background: #ffffff;
+      cursor: pointer;
+      transition: background 0.18s, box-shadow 0.18s;
+    }
+    .attachment-chip:hover {
+      background: #e0e7ff;
+      box-shadow: 0 2px 8px rgba(148,163,184,0.45);
+    }
+    .attachment-chip input { margin: 0; }
+
+    .mail-body textarea {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #d0d7f5;
+      min-height: 210px;
+      resize: vertical;
+      padding: 9px 11px;
+      font-size: 13px;
+      line-height: 1.5;
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .mail-body textarea:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      gap: 12px;
+    }
+
+    .btn {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      background: linear-gradient(135deg, #00477d 0%, #0369a1 50%, #0ea5e9 100%);
+      color: white;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.55);
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      box-shadow: 0 12px 26px rgba(37, 99, 235, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      box-shadow: 0 4px 10px rgba(148,163,184,0.5);
+    }
+
+    .btn-secondary:hover {
+      background: #e5e7eb;
+      box-shadow: 0 8px 18px rgba(148,163,184,0.75);
+    }
+
+    .btn-icon-left { font-size: 15px; }
+
+    .btn-danger {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      box-shadow: 0 4px 10px rgba(248, 113, 113, 0.6);
+    }
+    .btn-danger:hover {
+      background: #fecaca;
+      box-shadow: 0 8px 18px rgba(248, 113, 113, 0.8);
+      transform: translateY(-1px);
+    }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .status-ok {
+      background: #e6ffed;
+      border: 1px solid #34d399;
+      color: #065f46;
+    }
+    .status-err {
+      background: #fef2f2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    /* CENTER POPUP (small window) */
+    .wipe-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+
+    .wipe-modal {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px 20px 16px;
+      max-width: 680px;
+      width: 94%;
+      box-shadow: 0 28px 70px rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      text-align: left;
+    }
+
+    .wipe-modal-head{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      margin-bottom:10px;
+    }
+
+    .wipe-modal-icon{
+      width:44px;
+      height:44px;
+      border-radius:14px;
+      display:grid;
+      place-items:center;
+      background: linear-gradient(135deg, #00477d 0%, #005f9e 45%, #0093d5 100%);
+      color:#fff;
+      font-weight:900;
+      flex:0 0 auto;
+    }
+
+    .wipe-modal-kicker{
+      font-size:12px;
+      color:#475569;
+      margin-top:2px;
+      line-height:1.4;
+    }
+
+    .wipe-modal-actions{
+      display:flex;
+      justify-content:flex-end;
+      margin-top:12px;
+    }
+
+    .wipe-modal-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin: 0;
+      color: #0f172a;
+    }
+
+    .wipe-modal-text {
+      font-size: 14px;
+      margin-bottom: 8px;
+      color: #0f172a;
+      line-height: 1.7;
+    }
+
+    .wipe-modal-subtext {
+      font-size: 13px;
+      margin-bottom: 0;
+      color: #334155;
+      line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+      body { padding: 16px; }
+      .navbar { margin: -16px -16px 16px -16px; padding: 16px 20px; }
+      .wizard-container { padding: 20px 16px 18px; }
+      .mail-layout { grid-template-columns: 1fr; }
+      .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+      }
+      .form-actions > div {
+        display: flex;
+        justify-content: flex-end;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .btn,
+      .btn-secondary,
+      .btn-danger {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+</style>
+
+<link rel="stylesheet" href="/static/css/transparency.css"/>
+<script src="/static/js/transparency.js" defer></script>
+</head>
+<body>
+<div class="navbar">
+  <div class="logo">
+    <img src="{{ url_for('static', filename='who-emblem.png') }}"
+         alt="WHO emblem"
+         class="logo-icon">
+    <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+  </div>
+
+  <div class="navbar-right">
+    <a data-i18n="nav.home" href="/" id="home-link">Home</a>
+    <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+    <select class="lang-select" id="language-select">
+      <option value="en" selected>English</option>
+      <option value="ar">العربية</option>
+      <option value="zh">中文</option>
+      <option value="fr">Français</option>
+      <option value="ru">Русский</option>
+      <option value="es">Español</option>
+    </select>
+  </div>
+</div>
+
+{% include "_wizard_status.html" %}
+<div class="container">
+  <div class="wizard-container">
+    <div class="wizard-header">
+      <div class="badge-step">
+        <span data-i18n="email.badge.flow">Pre-Onboarding</span>
+        <span>•</span>
+        <span data-i18n="email.badge.step">Step 4 of 4</span>
+      </div>
+      <h1 class="wizard-title">
+        <span class="emoji">✉️</span>
+        <span data-i18n="email.title">Onboarding / participation request</span>
+      </h1>
+      <p class="subtitle">
+        <span data-i18n="email.subtitle.before">This step prepares an email to </span>
+        <strong>gdhcn-support@who.int</strong>
+        <span data-i18n="email.subtitle.after"> with your onboarding repository and public GPG key.</span>
+      </p>
+    </div>
+
+    <div class="alert-info">
+      <div>ℹ</div>
+      <div>
+        <span data-i18n="email.alert.intro">
+          Please complete Step 1 (GPG key), Step 2 (key material) and Step 3 (Git push) before sending this email.
+        </span>
+        <br/><br/>
+        <span data-i18n="email.alert.when">
+          When you click Send email, the wizard will:
+        </span>
+        <ul style="margin: 4px 0 0 20px; padding: 0;">
+          <li data-i18n="email.alert.li1">
+            Create an .eml draft with repo URL and public GPG key in the body.
+          </li>
+          <li data-i18n="email.alert.li2">
+            Attach the public GPG key file (for example public.asc) if it is available.
+          </li>
+          <li data-i18n="email.alert.li3">
+            Attach repository.txt with the repo URL if available.
+          </li>
+        </ul>
+        <span data-i18n="email.alert.footer">
+          The draft is opened in your desktop mail client (for example Outlook) as an editable draft with a normal Send button.
+        </span>
+      </div>
+    </div>
+
+    <div class="mail-layout">
+      <div class="mail-card">
+        <form id="emailForm">
+          <div class="mail-header-row">
+            <div class="mail-label" data-i18n="email.mail.to">To</div>
+            <input class="mail-input" id="to" name="to" required type="email" value="{{ default_to }}"/>
+
+            <div class="mail-label" data-i18n="email.mail.cc">Cc</div>
+            <input class="mail-input"
+                   id="cc"
+                   name="cc"
+                   placeholder="Optional"
+                   data-i18n="email.mail.cc.placeholder"
+                   data-i18n-placeholder
+                   type="text"
+                   value="{{ default_cc }}"/>
+
+            <div class="mail-label" data-i18n="email.mail.subject">Subject</div>
+            <input class="mail-input subject-input"
+                   id="subject"
+                   name="subject"
+                   type="text"
+                   value="{{ default_subject }}"/>
+          </div>
+
+          <div class="attachment-bar">
+            <span class="attachment-label" data-i18n="email.attach.label">Attachments from wizard:</span>
+            <label class="attachment-chip">
+              <input checked id="attach_gpg" type="checkbox"/>
+              <span data-i18n="email.attach.gpg">Public GPG key file</span>
+            </label>
+            <label class="attachment-chip">
+              <input id="attach_repo" type="checkbox" {% if repo_url %}checked{% endif %}/>
+              <span data-i18n="email.attach.repo">Repository link file</span>
+            </label>
+          </div>
+
+          <div class="mail-body">
+            <textarea id="body" name="body" rows="12">{{ default_body }}</textarea>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-secondary" type="button" id="back-pre-btn">
+        <span class="btn-icon-left">←</span>
+        <span data-i18n="email.backPre">Back to Pre-Onboarding</span>
+      </button>
+      <div>
+        <button class="btn" id="sendBtn" type="button" data-i18n="email.send">Send email</button>
+        <button class="btn btn-danger" id="wipeBtn" type="button" data-i18n="email.wipe" disabled>Wipe session</button>
+      </div>
+    </div>
+
+    <div class="status-box" id="statusBox"></div>
+  </div>
+</div>
+
+<!-- CENTER SMALL WINDOW FOR WIPE SESSION WARNING -->
+<div class="wipe-overlay" id="wipe-overlay">
+  <div class="wipe-modal">
+    <div class="wipe-modal-head">
+      <div class="wipe-modal-icon">✅</div>
+      <div>
+        <div class="wipe-modal-title" data-i18n="email.wipe.title">Next steps</div>
+        <div class="wipe-modal-kicker">Read the message below, then click OK to close.</div>
+      </div>
+    </div>
+    <div class="wipe-modal-text" id="wipe-modal-message" data-i18n="email.wipe.message"></div>
+    <div class="wipe-modal-subtext" data-i18n="email.wipe.subtext"></div>
+    <div class="wipe-modal-actions">
+      <button class="btn btn-secondary" type="button" id="wipe-modal-ok" data-i18n="email.wipe.ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<script nonce="{{ g.nonce }}">
+document.addEventListener('DOMContentLoaded', () => {
+  const sendBtn   = document.getElementById('sendBtn');
+  const wipeBtn   = document.getElementById('wipeBtn');
+  const statusBox = document.getElementById('statusBox');
+  const formEl    = document.getElementById('emailForm');
+
+  const homeLink   = document.getElementById('home-link');
+  const backPreBtn = document.getElementById('back-pre-btn');
+
+  let emailPrepared = false;
+  let sessionWiped  = false
+
+  const wipeOverlay = document.getElementById('wipe-overlay');
+  const wipeOkBtn   = document.getElementById('wipe-modal-ok');
+
+  if (wipeOkBtn && wipeOverlay) {
+    wipeOkBtn.addEventListener('click', () => {
+      wipeOverlay.style.display = 'none';
+    });
+  }
+  if (wipeOverlay) {
+    wipeOverlay.addEventListener('click', (e) => {
+      if (e.target === wipeOverlay) wipeOverlay.style.display = 'none';
+    });
+  }
+;
+
+  function setStatus(kind, msg, isHtml = false) {
+    if (!statusBox) return;
+    statusBox.style.display = 'block';
+    statusBox.className = 'status-box ' + (kind === 'ok' ? 'status-ok' : 'status-err');
+    if (isHtml) {
+      statusBox.innerHTML = msg;
+    } else {
+      statusBox.textContent = msg;
+    }
+  }
+
+  function updateCsrf(newToken) {
+    if (!newToken) return;
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (meta) meta.setAttribute('content', newToken);
+  }
+
+  function clearOnboardingClientState() {
+    const sessionKeys = [
+      'repo_mode',
+      'repo_url',
+      'repo_iso3',
+      'repo_env',
+      'gitpush_branch',
+      'gitpush_message',
+      'auto_download_logs_on_onboarding',
+      'sig_name',
+      'sig_email',
+      'keymat_step',
+      'wizard_step3_info_seen',
+    ];
+    const localKeys = ['gpgPath'];
+    try { sessionKeys.forEach((key) => sessionStorage.removeItem(key)); } catch (e) { console.error(e); }
+    try { localKeys.forEach((key) => localStorage.removeItem(key)); } catch (e) { console.error(e); }
+  }
+
+  function disableWipe(reason) {
+    if (!wipeBtn) return;
+    wipeBtn.disabled = true;
+    wipeBtn.title = reason || '';
+    wipeBtn.style.opacity = '0.65';
+    wipeBtn.style.cursor = 'not-allowed';
+  }
+
+  function enableWipe() {
+    if (!wipeBtn) return;
+    wipeBtn.disabled = false;
+    wipeBtn.title = '';
+    wipeBtn.style.opacity = '';
+    wipeBtn.style.cursor = '';
+  }
+
+  // Default: block wiping until email is prepared
+  disableWipe('Send email first to avoid losing data.');
+
+  function go(url) {
+    window.location.href = url;
+  }
+
+  if (homeLink) {
+    homeLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      go('/');
+    });
+  }
+  if (backPreBtn) {
+    backPreBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      go('/gitpush');
+    });
+  }
+
+  if (sendBtn && formEl) {
+    sendBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+
+      const to = (document.getElementById('to')?.value || '').trim();
+      const cc = (document.getElementById('cc')?.value || '').trim();
+      const subject = (document.getElementById('subject')?.value || '').trim();
+      const body = (document.getElementById('body')?.value || '');
+      const attach_gpg = !!document.getElementById('attach_gpg')?.checked;
+      const attach_repo = !!document.getElementById('attach_repo')?.checked;
+
+      if (!to) {
+        setStatus('err', 'Please enter a recipient in the To field.');
+        return;
+      }
+
+      const originalText = sendBtn.textContent;
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Preparing email...';
+      setStatus('ok', 'Preparing email draft with attachments...');
+
+      try {
+        const res = await fetch('/onboarding-request/send', {
+          method: 'POST',
+          headers: {
+            'X-CSRFToken': (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''),
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ to, cc, subject, body, attach_gpg, attach_repo })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          setStatus('err', (data && (data.error || data.details)) ? (data.error || data.details) : 'Unable to prepare email draft.');
+          return;
+        }
+
+        let msg = 'Email draft created.';
+        if (data.opened) {
+          msg += ' It should open in your mail application as an editable draft. Review it and click Send.';
+        } else if (data.eml) {
+          msg += ' Open this file in your mail client: ' + data.eml;
+        }
+
+        if (data.attached && data.attached.length) {
+          msg += ' Attachments: ' + data.attached.join(', ');
+        }
+
+        setStatus('ok',
+          msg +
+          '<div style="margin-top:10px;padding:12px;border-radius:12px;background:rgba(11,61,145,0.08);color:#0b3d91;font-size:13px;line-height:1.5;">After you send the email from your mail client, you can click <strong>Wipe session</strong>.</div>',
+          true
+        );
+
+        emailPrepared = true;
+        enableWipe();
+      } catch (err) {
+        setStatus('err', String(err || 'Send email failed.'));
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = originalText;
+      }
+    });
+  }
+
+  if (wipeBtn) {
+    wipeBtn.addEventListener('click', async (e) => {
+      e.preventDefault();
+
+      if (!emailPrepared) {
+        setStatus('err', 'Please click Send email first. Wipe session is enabled only after preparing the email draft.');
+        disableWipe('Send email first to avoid losing data.');
+        return;
+      }
+
+      wipeBtn.disabled = true;
+      const originalText = wipeBtn.textContent;
+      wipeBtn.textContent = 'Wiping session...';
+      setStatus('ok', 'Clearing local wizard data...');
+
+      try {
+        const res = await fetch('/session/wipe', {
+          method: 'POST',
+          headers: { 'X-CSRFToken': (document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '') }
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !(data && (data.ok || data.wiped))) {
+          const errMsg = (data && (data.error || data.details)) ? (data.error || data.details) : 'Unable to wipe session.';
+          setStatus('err', errMsg);
+          wipeBtn.disabled = false;
+          wipeBtn.textContent = originalText;
+          return;
+        }
+
+        // Keep CSRF updated so user can continue using app after wipe
+        updateCsrf(data.new_csrf);
+        clearOnboardingClientState();
+
+        sessionWiped = true;
+        wipeBtn.textContent = 'Session wiped';
+
+        setStatus('ok', 'Session cleared.');
+
+        const titleEl = document.querySelector('.wipe-modal-title');
+        const msgEl   = document.getElementById('wipe-modal-message');
+        const subEl   = document.querySelector('.wipe-modal-subtext');
+        if (titleEl) titleEl.textContent = 'Next steps';
+        if (msgEl) {
+          msgEl.innerHTML = 'The TNG Support Team will review your onboarding request and notify you via email (gdhcn-support@who.int) once it has been successfully completed.';
+        }
+        if (subEl) {
+          subEl.innerHTML = 'If your onboarding is confirmed as successful, please proceed with the post-onboarding process. Otherwise, kindly wait until you receive a response.';
+        }
+        if (wipeOverlay) wipeOverlay.style.display = 'flex';
+} catch (err) {
+        wipeBtn.disabled = false;
+        wipeBtn.textContent = originalText;
+        setStatus('err', String(err || 'Wipe session failed.'));
+      }
+    });
+  }
+});
+</script>
+<script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+</body>
+</html>

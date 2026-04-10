@@ -1,0 +1,122 @@
+{% extends 'dsc_base.html' %}
+{% set dsc_step = 3 %}
+{% block content %}
+
+<style>
+  .hdr {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    /* space between name + buttons */
+    margin-bottom: 6px;
+  }
+
+  .hdr> :first-child {
+    flex: unset;
+  }
+</style>
+
+<div class="container">
+  <div class="card">
+    <div class="step-title" data-i18n="dsc.step3.title">Step 3: Summary</div>
+
+    <div class="grid-2">
+
+            <!-- KEY -->
+      <div class="card-sec">
+        <div class="hdr">
+          <label class="boxlabel" for="sum_key">
+            {% if has_enc %}
+              DSC.key.enc (masked)
+            {% elif has_plain %}
+              DSC.key (masked)
+            {% else %}
+              DSC.key (not available)
+            {% endif %}
+          </label>
+
+          <form method="post" action="{% if has_enc %}{{ url_for('dsc.secret_download', name='DSC.key.enc') }}{% elif has_plain %}{{ url_for('dsc.secret_download', name='DSC.key') }}{% else %}#{% endif %}" style="display:inline">
+            <input type="hidden" name="csrf_token" value="{{ csrf }}">
+            <button class="btn" type="submit" {% if not (has_enc or has_plain) %}disabled{% endif %}>
+              Download
+            </button>
+          </form>
+        </div>
+        <textarea id="sum_key" readonly>***</textarea>
+      </div>
+
+    <script type="module" nonce="{{ g.nonce }}">
+      function getCsrfTokenFromMeta() {
+        const meta = document.querySelector('meta[name="csrf-token"]');
+        return meta ? meta.getAttribute('content') : '';
+      }
+
+      async function fetchText(url) {
+        const res = await fetch(url, {
+          headers: { 'X-CSRFToken': getCsrfTokenFromMeta() },
+          credentials: 'same-origin',
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`fetch failed ${res.status}`);
+        return await res.text();
+      }
+
+      async function maskPemEdgesText(txt, n) {
+        const lines = txt.split(/\r?\n/).filter(Boolean);
+        if (lines.length <= 2 * n) return lines.join('\n');
+        return (
+          lines.slice(0, n).join('\n') +
+          '\n... *** MASKED *** ...\n' +
+          lines.slice(-n).join('\n')
+        );
+      }
+
+      try {
+        const pemUrl = "{{ url_for('dsc.raw', name='DSC.pem') }}";
+        const keyUrl = "{{ url_for('dsc.raw', name='DSC.key.enc') if has_enc else url_for('dsc.raw', name='DSC.key') if has_plain else '' }}";
+        const cmsUrl = "{{ url_for('dsc.raw', name='DSC_cms.b64') if has_cms else '' }}";
+
+                // Prefetch once (only what exists)
+        const pemFull = await fetchText(pemUrl);
+
+        let cmsFull = "";
+        if (cmsUrl) {
+          cmsFull = await fetchText(cmsUrl);
+        }
+
+        // Cache full texts for reliable Copy (handled by dsc_base)
+        if (typeof globalThis.cacheCopyText === 'function') {
+          globalThis.cacheCopyText('dsc:pem', pemFull);
+          globalThis.cacheCopyText('dsc:cms', cmsFull);
+        }
+
+        // Fill displays (masked)
+        const pemEl = document.getElementById('sum_pem');
+        if (pemEl) pemEl.value = await maskPemEdgesText(pemFull, 2);
+
+        const cmsEl = document.getElementById('sum_cms');
+        if (cmsEl) cmsEl.value = cmsFull.length > 24 ? (cmsFull.slice(0, 12) + '...' + cmsFull.slice(-12)) : cmsFull;
+
+        const keyEl = document.getElementById('sum_key');
+        if (keyEl) keyEl.value = 'Stored securely on disk. Use Download to export the private key.';
+
+      } catch (e) {
+        console.error(e);
+      }
+
+    </script>
+
+    <div class="actions between">
+      <a class="btn secondary" href="{{ url_for('dsc.dn_step2') }}" data-i18n="dsc.btn.back_step">Back</a>
+    </div>
+
+    <div class="actions between">
+      <a class="btn" id="btn-dl-all" href="/download/all" download="certificates.zip" data-i18n="dsc.step3.btn_certificates">Certificates</a>
+      <a class="btn secondary" id="btn-finish" href="{{ url_for('dsc.dsc_home') }}" data-i18n="dsc.step3.btn_finish">Finish</a>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}

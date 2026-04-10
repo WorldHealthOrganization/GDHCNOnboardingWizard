@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+  <meta content="{{ csrf }}" name="csrf-token" />
+  
+
+  <title>Certificate Generator Wizard</title>
+  <link rel="stylesheet" href="/static/css/wizard_status.css" />
+  <script src="/static/js/wizard_status.js" defer></script>
+
+  <style>
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 20px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .navbar ul li a {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .navbar ul li a:hover {
+      color: #ffcc00;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .step-title {
+      font-weight: bold;
+      font-size: 18px;
+      color: #0b3d91;
+      margin-bottom: 10px;
+      border-bottom: 2px solid #d0d8e8;
+      padding-bottom: 5px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+      width: 100%;
+      max-width: 250px;
+    }
+
+    .btn {
+      background: #0b3d91;
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      margin-top: 20px;
+      transition: 0.3s;
+    }
+
+    .btn:hover {
+      background: #06255b;
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    pre {
+      background: #f2f2f2;
+      padding: 10px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 15px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .certificate-box {
+      border: 1px solid #ccc;
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+    }
+
+    .copy-btn,
+    .download-btn {
+      margin-left: 10px;
+      cursor: pointer;
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: none;
+      background: #0b3d91;
+      color: white;
+    }
+
+    .copy-btn:hover,
+    .download-btn:hover {
+      background: #06255b;
+    }
+
+    .add-cert-btn,
+    .remove-cert-btn {
+      margin-top: 10px;
+      background: #ff6600;
+    }
+
+    .add-cert-btn:hover,
+    .remove-cert-btn:hover {
+      background: #cc5200;
+    }
+
+    .signer-files {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .signer-files input {
+      max-width: 320px;
+      width: 100%;
+      background-color: #ffffff;
+      color: #111827;
+      border: 1px solid #9ca3af;
+    }
+
+    .dropdown-download {
+      margin-top: 10px;
+    }
+
+    .env-hint {
+      font-size: 12px;
+      color: #0b3d91;
+      margin-top: 6px;
+    }
+
+    @media(max-width:700px) {
+      .form-row {
+        flex-direction: column;
+      }
+    }
+
+    .lang-select {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 13px;
+    }
+
+    /* ---------------------- THEME BASE STYLES ---------------------- */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Arial, system-ui, -apple-system, BlinkMacSystemFont;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    /* NAVBAR */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 20px 40px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(10px);
+      margin: -24px -24px 24px -24px;
+      /* Compensate for body padding */
+      border-radius: 20px 20px 0 0;
+    }
+
+    .navbar-flow {
+      /* Used for internal flow pages */
+      margin: 0;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .navbar .logo {
+      font-size: 24px;
+      font-weight: 700;
+      color: #00477d;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+      display: inline-block;
+    }
+
+    .navbar a {
+      color: #00477d;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 6px;
+      transition: all 0.3s;
+    }
+
+    .navbar a:hover {
+      background: #00477d;
+      color: #fff;
+    }
+
+    /* CONTAINER */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .wizard-container {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px 24px 20px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.5);
+      color: #111827;
+    }
+
+    /* HEADERS */
+    .wizard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    .wizard-title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #333;
+      margin: 0;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .flow-step-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: #0b3d91;
+      margin-bottom: 15px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    /* BUTTONS */
+    .btn,
+    .btn-primary {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      transition: all .2s;
+      font-family: inherit;
+      background: linear-gradient(135deg, #00477d 0%, #00477d 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, .4);
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn:hover,
+    .btn-primary:hover {
+      box-shadow: 0 6px 18px rgba(102, 126, 234, .6);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary,
+    .back-btn {
+      background: #f5f5f5;
+      color: #666;
+    }
+
+    .btn-secondary:hover,
+    .back-btn:hover {
+      background: #e0e0e0;
+    }
+
+    /* FLOW SPECIFIC ELEMENTS */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #333;
+    }
+
+    .form-group input:not([type="file"]),
+    .form-group select,
+    .form-group textarea {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 14px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .alert-info,
+    .alert-success,
+    .alert-danger {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 14px;
+    }
+
+    .alert-info {
+      background: #e3f2fd;
+      border-left: 4px solid #2196f3;
+      color: #0b3c7a;
+    }
+
+    .alert-success {
+      background: #d1fae5;
+      border-left: 4px solid #065f46;
+      color: #065f46;
+    }
+
+    .alert-danger {
+      background: #fee2e2;
+      border-left: 4px solid #b91c1c;
+      color: #b91c1c;
+    }
+
+    .code-output,
+    .form-output {
+      background: #f0f4f8;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #d0d8e8;
+      margin-top: 10px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    textarea.codebox {
+      width: 100%;
+      min-height: 100px;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccd4e0;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 12px;
+      line-height: 1.4;
+      resize: vertical;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* === Step 3 info modal – improved WHO-themed styling === */
+    .step3-info-modal {
+      position: fixed;
+      inset: 0;
+      display: none;
+      /* JS will set to flex */
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+
+      /* Dark translucent overlay instead of white screen */
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
+    }
+
+    /* The dialog card in the center */
+    .step3-info-dialog {
+      max-width: 420px;
+      width: 90%;
+      background: linear-gradient(135deg, #ffffff 0%, #f3f4f6 40%, #e5f2ff 100%);
+      border-radius: 18px;
+      padding: 18px 22px 16px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.85);
+
+      /* Small pop animation */
+      animation: step3-modal-pop 0.22s ease-out;
+    }
+
+    /* Title styled similar to wizard headings */
+    .step3-info-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: #0b3d91;
+      margin: 0 0 8px 0;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e5e7eb;
+    }
+
+    /* Body text consistent with rest of app */
+
+    /* Center the OK button inside the dialog */
+
+    /* Pop-in animation */
+    @keyframes step3-modal-pop {
+      0% {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.96);
+      }
+
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+
+    /* Body text consistent with rest of app */
+    .step3-info-body {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #374151;
+      margin-bottom: 14px;
+    }
+
+    /* Optional: center the OK button nicely inside the dialog */
+    .step3-info-dialog .btn {
+      margin-top: 8px;
+      display: inline-flex;
+      justify-content: center;
+    }
+
+
+
+    /* STEPPER PROGRESS INDICATOR */
+    .stepper-container {
+      margin: 25px 0 30px;
+      padding: 20px 0;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .step-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+    }
+
+    .step-circle {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #e5e7eb;
+      border: 3px solid #d1d5db;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      color: #4b5563;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 3;
+    }
+
+    .step-item.active .step-circle {
+      background: linear-gradient(135deg, #0b3d91, #1e5bb8);
+      border-color: #0b3d91;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(11, 61, 145, 0.4);
+      transform: scale(1.15);
+    }
+
+    .step-item.completed .step-circle {
+      /* Darker green for better contrast on white */
+      background: linear-gradient(135deg, #15803d, #166534);
+      border-color: #166534;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(22, 101, 52, 0.6);
+    }
+
+    .step-item.completed .step-circle::after {
+      content: '✓';
+      position: absolute;
+      font-size: 24px;
+      color: #fff;
+      font-weight: bold;
+    }
+
+    .step-label {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #6b7280;
+      text-align: center;
+      max-width: 110px;
+      line-height: 1.3;
+    }
+
+    .step-item.active .step-label {
+      color: #0b3d91;
+      font-weight: 700;
+    }
+
+    .step-item.completed .step-label {
+      /* Darker green for better contrast */
+      color: #166534;
+    }
+
+    .step-line {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #e5e7eb;
+      z-index: 1;
+    }
+
+    .step-progress {
+      position: absolute;
+      top: 25px;
+      left: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #22c55e, #16a34a);
+      z-index: 1;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    /* TOOLTIP STYLES */
+    .tooltip-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .tooltip-text {
+      visibility: hidden;
+      width: 280px;
+      background-color: #1f2937;
+      color: #fff;
+      text-align: left;
+      border-radius: 8px;
+      padding: 12px 14px;
+      position: absolute;
+      z-index: 100;
+      bottom: 125%;
+      left: 50%;
+      margin-left: -140px;
+      opacity: 0;
+      transition: opacity 0.3s, visibility 0.3s;
+      font-size: 13px;
+      line-height: 1.5;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .tooltip-text::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -6px;
+      border-width: 6px;
+      border-style: solid;
+      border-color: #1f2937 transparent transparent transparent;
+    }
+
+    .tooltip-wrapper:hover .tooltip-text {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      /* Darker blue for better contrast */
+      color: #1d4ed8;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .tooltip-item {
+      margin: 4px 0;
+      padding-left: 12px;
+      position: relative;
+    }
+
+    .tooltip-item::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: #22c55e;
+      font-weight: bold;
+    }
+
+    @media(max-width:768px) {
+      .step-circle {
+        width: 45px;
+        height: 45px;
+        font-size: 16px
+      }
+
+      .step-label {
+        font-size: 11px;
+        max-width: 90px
+      }
+
+      .step-line {
+        top: 22px
+      }
+
+      .step-progress {
+        top: 22px
+      }
+
+      .tooltip-text {
+        width: 220px;
+        margin-left: -110px;
+        font-size: 12px
+      }
+    }
+
+    /* ---------------------- STEP 3 LAYOUT FIX ---------------------- */
+    /* Make certificate selection rows use full width (not left-aligned) */
+    #certificates-container .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      align-items: end;
+      width: 100%;
+      margin-bottom: 14px;
+      padding: 12px 12px 10px;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+
+    #certificates-container .form-row .form-group {
+      margin-bottom: 0;
+      width: 100%;
+    }
+
+    #certificates-container .form-row .form-group input,
+    #certificates-container .form-row .form-group select,
+    #certificates-container .form-row .form-group textarea {
+      max-width: none !important;
+      width: 100%;
+    }
+
+    #certificates-container .form-row .remove-cert-btn {
+      grid-column: 1 / -1;
+      justify-self: end;
+      margin-top: 8px;
+    }
+
+    @media(max-width:700px) {
+      #certificates-container .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      #certificates-container .form-row .remove-cert-btn {
+        justify-self: stretch;
+      }
+    }
+
+
+    /* ---------------------- PASSphrase VALIDATION + STEP4 STICKY ACTIONS ---------------------- */
+    .field-error {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(239, 68, 68, .12);
+      border: 1px solid rgba(239, 68, 68, .35);
+      color: #7f1d1d;
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    #step4-actions {
+      position: sticky;
+      bottom: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      padding: 12px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
+      z-index: 30;
+    }
+
+    #step4NextBtn {
+      margin-left: auto;
+    }
+
+    /* ---------------------- DN FIELD HELP (INFO TOOLTIP) ---------------------- */
+    .info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      margin-left: 6px;
+      border-radius: 50%;
+      background: #0b3d91;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: help;
+      position: relative;
+      user-select: none;
+      line-height: 1;
+      border: 0;
+      padding: 0;
+    }
+
+    .info-icon:focus {
+      outline: 2px solid #ffcc00;
+      outline-offset: 2px;
+    }
+
+    .info-tooltip {
+      visibility: hidden;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 24px;
+      min-width: 240px;
+      max-width: 340px;
+      background: #111827;
+      color: #ffffff;
+      padding: 10px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.35;
+      z-index: 9999;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.30);
+      white-space: pre-wrap;
+    }
+
+    .info-tooltip::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 0 6px 6px 6px;
+      border-style: solid;
+      border-color: transparent transparent #111827 transparent;
+    }
+
+    .info-icon:hover .info-tooltip,
+    .info-icon:focus .info-tooltip {
+      visibility: visible;
+      opacity: 1;
+    }
+
+
+</style>
+
+  <!-- i18n support -->
+  <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/i18n.js') }}"></script>
+
+  <link rel="stylesheet" href="/static/css/transparency.css" />
+  <script src="/static/js/transparency.js" defer></script>
+</head>
+
+<body>
+  <div class="navbar">
+    <div class="logo">
+      <img src="{{ url_for('static', filename='who-emblem.png') }}" alt="WHO emblem" class="logo-icon">
+      <span data-i18n="navbar.title">WHO Onboarding Wizard</span>
+    </div>
+
+    <div class="navbar-right">
+      <a data-i18n="nav.home" href="/">Home</a>
+      <a class="nav-settings" href="/proxy-settings" data-i18n="nav.proxy" data-i18n-title-key="nav.proxy">⚙ Proxy Settings</a>
+<select class="lang-select" id="language-select">
+        <option value="en" selected>English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+        <option value="fr">Français</option>
+        <option value="ru">Русский</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+  </div>
+
+  {% include "_wizard_status.html" %}
+  <div class="container">
+    <div class="wizard-container">
+
+      <!-- STEPPER PROGRESS INDICATOR -->
+      <div class="stepper-container">
+        <div class="stepper">
+          <div class="step-line"></div>
+          <div class="step-progress" id="stepProgress"></div>
+
+          <div class="step-item active" id="stepper-step1">
+            <div class="step-circle">1</div>
+            <div class="step-label">Environment & Domain</div>
+          </div>
+
+          <div class="step-item" id="stepper-step2">
+            <div class="step-circle">2</div>
+            <div class="step-label">DN Details</div>
+          </div>
+
+          <div class="step-item" id="stepper-step3">
+            <div class="step-circle">3</div>
+            <div class="step-label">Select Certificates</div>
+          </div>
+
+          <div class="step-item" id="stepper-step4">
+            <div class="step-circle">4</div>
+            <div class="step-label">Generate & Download</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step active" id="step1">
+        <div class="step-title" data-i18n="certwiz.step1.title">Step 1: Environment &amp; Domain</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="environment">
+              <span data-i18n="certwiz.env.label">Environment</span>
+              <strong>*</strong>
+            </label>
+            <!-- free text, auto-uppercase, DEV/UAT only -->
+            <select id="environment" required data-en-only="1" {% if env_locked %}disabled{% endif %}>
+              <option value="">-- Select --</option>
+              <option value="DEV" {% if env=='DEV' %}selected{% endif %}>DEV</option>
+              <option value="UAT" {% if env=='UAT' %}selected{% endif %}>UAT</option>
+            </select>
+            <div class="env-hint" data-i18n="certwiz.env.hint">
+            </div>
+
+            <div class="env-hint" id="envHint">
+              <div class="form-group">
+                <label for="pemPassphrase">
+                  <span data-i18n="certwiz.pass.label">Key passphrase</span>
+                  <strong>*</strong>
+                  <span class="small" data-i18n="certwiz.pass.hint">(min 8 chars)</span>
+                </label>
+                <input id="pemPassphrase" type="password" autocomplete="new-password"
+                  placeholder="Enter passphrase (min 8 characters)" data-i18n="certwiz.pass.placeholder"
+                  data-i18n-placeholder />
+                <div id="pemPassphraseError" class="field-error" style="display:none;" role="alert"></div>
+              </div>
+              <div class="form-row" id="pem-pass-actions">
+                <div class="form-group" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+
+                  <div class="encryption-actions" style="display:flex;gap:10px;align-items:center;flex-wrap:nowrap">
+                    <button class="btn" data-click="clearPemPassphrase" type="button"
+                      data-i18n="common.clear">Clear</button>
+                    <button class="btn" data-click="savePemPassphrase" type="button"
+                      data-i18n="certwiz.saveEncryption">Save encryption</button>
+                  </div>
+
+                  <span class="small" id="encToast" style="display:none;" data-i18n="certwiz.pass.set">Set</span>
+                  <div class="small" id="encMsg" style="margin-left:8px;">
+                    Passphrase is <b>required</b>. Keys will be saved <b>encrypted</b> using this passphrase.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="domain">
+              <span data-i18n="certwiz.domain.label">Domain</span>
+              <strong>*</strong>
+            </label>
+            <select id="domain" name="domain" required>
+              <option value="" selected>Select</option>
+              <option value="DCC">DCC</option>
+              <option value="PH4H">PH4H</option>
+              <option value="IPS-PILGRIMAGE">IPS-PILGRIMAGE</option>
+              <option value="ICVP">ICVP</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="globalKeyType">
+              <span data-i18n="certwiz.keytype.label">Key Type</span>
+              <strong>*</strong>
+            </label>
+            <select id="globalKeyType" required>
+            </select>
+            <div class="env-hint small" data-i18n="certwiz.keytype.hint">
+              This key type will be used for all certificates in this run.
+            </div>
+          </div>
+
+        </div>
+
+        <div class="nav-buttons">
+          <a class="btn secondary" href="/gpg/signing" data-i18n="common.back">Back</a>
+          <button class="btn" id="next1" data-click="nextStep" data-arg="2" type="button"
+            data-i18n="common.next">Next</button>
+        </div>
+      </div>
+      <!-- Step 2 -->
+      <div class="step" id="step2">
+        <div class="step-title" data-i18n="certwiz.step2.title">Step 2: DN details</div>
+        <div class="env-hint small" data-i18n="certwiz.dn.note.placeholders">Examples are placeholders only — enter your
+          real DN values.</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="C">
+              <span data-i18n="certwiz.dn.C">C (Country 2 letters)</span>
+              <button type="button" class="info-icon" aria-label="Information">i
+                <span class="info-tooltip" data-i18n="certwiz.dn.help.C">Help</span>
+              </button>
+              <strong>*</strong>
+            </label>
+            <input id="C" data-en-only="1" maxlength="2" required placeholder="XC" data-i18n="certwiz.dn.placeholder.C" data-i18n-placeholder />
+          </div>
+
+          <div class="form-group">
+            <label for="ST">
+              <span data-i18n="certwiz.dn.ST">ST (State)</span>
+              <button type="button" class="info-icon" aria-label="Information">i
+                <span class="info-tooltip" data-i18n="certwiz.dn.help.ST">Help</span>
+              </button>
+              <strong>*</strong>
+            </label>
+            <input id="ST" data-en-only="1" required placeholder="Test State" data-i18n="certwiz.dn.placeholder.ST" data-i18n-placeholder />
+          </div>
+
+          <div class="form-group">
+            <label for="L">
+              <span data-i18n="certwiz.dn.L">L (City/Locality)</span>
+              <button type="button" class="info-icon" aria-label="Information">i
+                <span class="info-tooltip" data-i18n="certwiz.dn.help.L">Help</span>
+              </button>
+              <strong>*</strong>
+            </label>
+            <input id="L" data-en-only="1" required placeholder="Geneva" data-i18n="certwiz.dn.placeholder.L" data-i18n-placeholder />
+          </div>
+
+          <div class="form-group">
+            <label for="O">
+              <span data-i18n="certwiz.dn.O">O (Organization)</span>
+              <button type="button" class="info-icon" aria-label="Information">i
+                <span class="info-tooltip" data-i18n="certwiz.dn.help.O">Help</span>
+              </button>
+              <strong>*</strong>
+            </label>
+            <input id="O" data-en-only="1" required placeholder="WHO" data-i18n="certwiz.dn.placeholder.O" data-i18n-placeholder />
+          </div>
+
+          <div class="form-group">
+            <label for="OU">
+              <span data-i18n="certwiz.dn.OU">OU (Organizational Unit)</span>
+              <button type="button" class="info-icon" aria-label="Information">i
+                <span class="info-tooltip" data-i18n="certwiz.dn.help.OU">Help</span>
+              </button>
+              <strong>*</strong>
+            </label>
+            <input id="OU" data-en-only="1" required placeholder="R&D" data-i18n="certwiz.dn.placeholder.OU" data-i18n-placeholder />
+          </div>
+
+          <div class="form-group">
+            <label for="CN">
+              <span data-i18n="certwiz.dn.CN">CN (Common Name)</span>
+              <button type="button" class="info-icon" aria-label="Information">i
+                <span class="info-tooltip" data-i18n="certwiz.dn.help.CN">Help</span>
+              </button>
+              <strong>*</strong>
+            </label>
+            <input id="CN" data-en-only="1" required placeholder="NationXC_TNP" data-i18n="certwiz.dn.placeholder.CN" data-i18n-placeholder />
+          </div>
+        </div>
+        <div class="nav-buttons">
+          <a class="btn secondary" href="/gpg/signing" data-i18n="common.back">Back</a>
+          <button class="btn" data-click="nextStep" data-arg="3" type="button" data-i18n="common.next">Next</button>
+        </div>
+      </div>
+      <!-- Step 3 -->
+      <div class="step" id="step3">
+        <div class="step-title" data-i18n="certwiz.step3.title">Step 3: Certificate Selection</div>
+        <!-- Small info window for DEV (CA/TLS note) -->
+        <div id="step3-info-modal" class="step3-info-modal">
+          <div class="step3-info-dialog">
+            <div class="step3-info-title" data-i18n="index.step3.noteTitle">Note for DEV and UAT</div>
+            <div class="step3-info-body">
+              <span data-i18n="index.step3.noteBody">CA is created from TLS in the self-signed flow. If you need CA, choose TLS and the app will create both TLS and CA.</span>
+            </div>
+            <button type="button" class="btn" id="step3-info-close" data-i18n="index.step3.noteButton">OK</button>
+          </div>
+
+        </div>
+
+        <div id="certificates-container"></div>
+        <button class="btn add-cert-btn" id="addBtn" data-click="addCertificate" type="button"
+          data-i18n="certwiz.addCertificate">+ Add Certificate</button>
+
+        <div class="nav-buttons">
+          <a class="btn secondary" href="/gpg/signing" data-i18n="common.back">Back</a>
+          <button class="btn" id="generateBtn" data-click="generateCerts" type="button"
+            data-i18n="certwiz.generate">Generate</button>
+        </div>
+      </div>
+      <!-- Step 4 -->
+      <div class="step" id="step4">
+        <div class="step-title" data-i18n="certwiz.step4.title">Step 4: Certificates Output</div>
+        <div id="output"></div>
+        <!-- Info message for users -->
+        <div
+          style="background:#e3f2fd; border-left:4px solid #2196f3; padding:12px 16px; margin:16px 0; border-radius:6px;">
+          <strong style="color:#0b3d91;" data-i18n="index.step4.nextTitle">📥 What to do next:</strong>
+          <p style="margin:8px 0 0 0; color:#0d47a1; font-size:14px;">
+            <span data-i18n="index.step4.nextLine1">1. Your certificate ZIP should download automatically after Generate.</span><br>
+            <span data-i18n="index.step4.nextLine2">2. If the browser blocks the download, click "Certificates" manually.</span><br>
+            <span data-i18n="index.step4.nextLine3">3. Keep the ZIP secure because it includes sensitive material.</span>
+          </p>
+        </div>
+
+        <div class="nav-buttons" id="step4-actions"
+          style="margin-top:20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <a class="btn secondary" href="/gpg/signing" data-i18n="common.back">Back</a>
+
+          <!-- Certificates with enhanced tooltip -->
+          <div class="tooltip-wrapper">
+            <a class="btn" href="/download/all" id="btn-dl-all" data-click="setBusy" data-label="Preparing..." data-i18n-title-key="common.preparing"
+              data-i18n="certwiz.downloadAll" download="certificates.zip">📦 Download Certificates</a>
+            <span class="tooltip-text">
+              <span class="tooltip-title" data-i18n="index.step4.packageTitle">Complete Package</span>
+              <div class="tooltip-item" data-i18n="index.step4.packageItem1">PEM certificates + KEY files</div>
+              <div class="tooltip-item" data-i18n="index.step4.packageItem2">For backup and future use</div>
+              <div class="tooltip-item" data-i18n="index.step4.packageItem3">⚠️ Store securely because it contains private keys</div>
+            </span>
+            <a class="btn" id="step4NextBtn" href="/gitpush" data-i18n="index.step4.nextButton">Next → Push to GitHub</a>
+          </div>
+
+        </div>
+      </div>
+      <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/app_common.js') }}"></script>
+      <script nonce="{{ g.nonce }}" src="{{ url_for('static', filename='js/certificate_wizard.js') }}"></script>
+</body>
+
+</html>
