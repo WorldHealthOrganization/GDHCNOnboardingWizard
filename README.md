@@ -1,4 +1,4 @@
-# WHO Onboarding Wizard (Beta)
+# WHO Onboarding Wizard
 
 ## Overview
 

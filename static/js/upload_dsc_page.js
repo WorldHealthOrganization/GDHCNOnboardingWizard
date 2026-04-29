@@ -43,6 +43,80 @@ const checkCertPem = document.getElementById('check_cert_pem');
 const checkCertKey = document.getElementById('check_cert_key');
 const dscB64Input = document.getElementById('dsc_b64');
 
+const environmentSelect = document.getElementById('environment');
+const domainSelect = document.getElementById('domain');
+
+function setDomainOptionsPlaceholder(message, disabled) {
+  if (!domainSelect) {
+    return;
+  }
+  domainSelect.innerHTML = '';
+  const option = document.createElement('option');
+  option.value = '';
+  option.textContent = message || 'Select';
+  option.selected = true;
+  domainSelect.appendChild(option);
+  domainSelect.disabled = !!disabled;
+}
+
+async function loadDomainsForEnvironment() {
+  if (!environmentSelect || !domainSelect) {
+    return;
+  }
+
+  const env = String(environmentSelect.value || '').trim().toUpperCase();
+  const previous = String(domainSelect.value || '').trim().toUpperCase();
+
+  if (!env) {
+    setDomainOptionsPlaceholder('Select environment first', true);
+    return;
+  }
+
+  setDomainOptionsPlaceholder('Loading domains...', true);
+
+  try {
+    const response = await fetch('/api/trust/domains?env=' + encodeURIComponent(env), {
+      headers: { 'Accept': 'application/json' }
+    });
+    const payload = await response.json().catch(() => ({}));
+
+    if (!response.ok || !payload.ok || !Array.isArray(payload.domains)) {
+      throw new Error((payload && payload.error) || 'Unable to load domains');
+    }
+
+    domainSelect.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Select';
+    placeholder.selected = true;
+    domainSelect.appendChild(placeholder);
+
+    let matched = false;
+    payload.domains.forEach((code) => {
+      const normalized = String(code || '').trim().toUpperCase();
+      if (!normalized) {
+        return;
+      }
+      const option = document.createElement('option');
+      option.value = normalized;
+      option.textContent = normalized;
+      if (normalized === previous) {
+        option.selected = true;
+        matched = true;
+      }
+      domainSelect.appendChild(option);
+    });
+
+    if (!matched) {
+      domainSelect.value = '';
+    }
+    domainSelect.disabled = false;
+  } catch (error) {
+    setDomainOptionsPlaceholder('Unable to load domains', true);
+    console.error('Unable to load domains', error);
+  }
+}
+
 let checkOk = false;
 
 function t(key, fallback) {
@@ -218,8 +292,6 @@ function renderRateLimit(rate) {
   }
 
   const perMin = rate.per_minute || {};
-  const perHr = rate.per_hour || {};
-
   const parts = [];
   if (typeof perMin.limit === 'number') {
     parts.push('Per-minute: limit ' + perMin.limit + ', used ' + perMin.used + ', remaining ' + perMin.remaining);
@@ -373,7 +445,7 @@ function encodeSecretHeader(value) {
   if (!text) return '';
   try {
     return globalThis.btoa(unescape(encodeURIComponent(text)));
-  } catch (_) {
+  } catch {
     return '';
   }
 }
@@ -525,11 +597,18 @@ setUiForAction('check');
 setButtonsAfterCheck(false);
 setWipeSessionEnabled(false);
 refreshStaticFileLabels();
+loadDomainsForEnvironment();
 document.addEventListener('i18n:changed', refreshStaticFileLabels);
 
 btnCheck.addEventListener('click', () => runAction('check'));
 btnUpload.addEventListener('click', () => runAction('upload'));
 btnDelete.addEventListener('click', () => runAction('delete'));
+
+if (environmentSelect) {
+  environmentSelect.addEventListener('change', () => {
+    loadDomainsForEnvironment();
+  });
+}
 
 // Prevent accidental submit
 form.addEventListener('submit', (e) => {

@@ -58,8 +58,3 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 });
 
-
-function getCsrfTokenFromMeta() {
-  var meta = document.querySelector('meta[name="csrf-token"]');
-  return meta ? meta.getAttribute('content') : '';
-}

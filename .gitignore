@@ -23,7 +23,18 @@ package-lock.json
 # ---------- Build outputs ----------
 backend-dist/
 
-# # ---------- Binaries (keep in GitHub Releases, not repo) ----------
-# dist/*
-# !dist/WHO Onboarding Wizard (Beta)-1.0.0-beta.exe
-# !installation manual.pdf
+# ---------- Binaries (keep in GitHub Releases, not repo) ----------
+dist/*
+!dist/WHO Onboarding Wizard (Beta)-1.0.0-beta.exe
+
+
+security/
+coverage/
+htmlcov/
+gitleaks-report.json
+gitleaks.sarif
+SECURITY_TEST_RESULTS/
+.venv/
+.venv-semgrep/
+__pycache__/
+.pytest_cache/.coverage

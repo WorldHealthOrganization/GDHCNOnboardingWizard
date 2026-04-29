@@ -116,21 +116,6 @@ function showStep3() {
   updateStepper(2);
 }
 
-function buildGitPushLogLines(data) {
-  const result = [];
-  if (data.repo) result.push('Repo: ' + data.repo);
-  if (data.branch) result.push('Branch: ' + data.branch);
-  if (data.tag) result.push('Tag: ' + data.tag);
-  if (data.remote_links && data.remote_links.tag) {
-    result.push('\nOpen tag in browser: ' + data.remote_links.tag);
-  }
-  if (data.verify) {
-    result.push('\nTag verification:', data.verify);
-
-  }
-  return result;
-}
-
 function handleGitPushSuccess(data) {
   const repo = (data && data.repo) ? String(data.repo) : '';
   const branch = (data && data.branch) ? String(data.branch) : '';
@@ -150,6 +135,13 @@ function handleGitPushSuccess(data) {
         + '</div>';
 
   if (statusEl) statusEl.innerHTML = html;
+  resetLog();
+  appendLog([
+    'Repo: ' + repo,
+    'Branch: ' + branch,
+    tag ? ('Tag: ' + tag) : '',
+    tagLink ? ('Open tag in browser: ' + tagLink) : ''
+  ].filter(Boolean).join('\n'));
   showStep2();
 }
 
@@ -292,7 +284,7 @@ async function fetchNextTag() {
               + '</div>';
       }
     }
-  } catch (e) {
+  } catch {
     nextTagInput.value = '';
     if (nextTagMsg) {
       nextTagMsg.innerHTML =
@@ -527,10 +519,8 @@ function handleInviteResponse(data, originalText) {
     let msg;
     if (statusCode === 204) {
       msg = '✔ ' + bot + ' is an active collaborator on this repository.';
-    } else if (statusCode === 201) {
-      msg = '✔ Invitation sent to ' + bot + '. (Pending acceptance)';
     } else {
-      msg = '✔ Invite request sent to ' + bot + '.';
+      msg = buildInviteSuccessMessage(bot, statusCode);
     }
 
     setStatus('ok', msg);
@@ -674,7 +664,7 @@ if (botStatusBtn) {
     botModalBox.style.top = newTop + 'px';
   }
 
-  function onMouseUp(e) {
+  function onMouseUp() {
     if (!isDragging) return;
     isDragging = false;
     document.removeEventListener('mousemove', onMouseMove);

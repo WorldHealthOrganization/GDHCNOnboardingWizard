@@ -2,7 +2,6 @@
   const App = globalThis.WizardApp || {};
   const createElement = App.createElement;
   const clearElement = App.clearElement;
-  const setVisible = App.setVisible;
   const apiFetch = App.apiFetch;
   const t = App.t || function (key, fallback) { return fallback || key; };
 
@@ -88,9 +87,73 @@
 
   function syncEnvironmentAttrs() {
     const envField = document.getElementById('environment');
-    const env = (((envField || {}).value) || 'DEV').toUpperCase();
-    document.documentElement.setAttribute('data-env', env === 'UAT' ? 'UAT' : 'DEV');
-    return env;
+    const env = String(((envField || {}).value) || '').trim().toUpperCase();
+    if (env === 'DEV' || env === 'UAT') {
+      document.documentElement.setAttribute('data-env', env);
+      return env;
+    }
+    document.documentElement.removeAttribute('data-env');
+    return '';
+  }
+
+
+  function setDomainSelectState(message, disabled) {
+    const domainField = document.getElementById('domain');
+    if (!domainField) return;
+    clearElement(domainField);
+    const option = createElement('option', { value: '', text: (message || '-- Select --') });
+    option.selected = true;
+    domainField.appendChild(option);
+    domainField.disabled = !!disabled;
+  }
+
+  async function loadTrustDomainsForEnvironment() {
+    const env = syncEnvironmentAttrs();
+    const domainField = document.getElementById('domain');
+    if (!domainField) return;
+
+    const previous = String(domainField.value || '').trim().toUpperCase();
+    if (!env) {
+      setDomainSelectState('Select environment first', true);
+      return;
+    }
+
+    setDomainSelectState('Loading domains...', true);
+
+    try {
+      const response = await fetch('/api/trust/domains?env=' + encodeURIComponent(env), {
+        headers: { 'Accept': 'application/json' }
+      });
+      const payload = await response.json().catch(function () { return {}; });
+      if (!response.ok || !payload.ok || !Array.isArray(payload.domains)) {
+        throw new Error((payload && payload.error) || 'Unable to load domains');
+      }
+
+      clearElement(domainField);
+      const placeholder = createElement('option', { value: '', text: '-- Select --' });
+      placeholder.selected = true;
+      domainField.appendChild(placeholder);
+
+      let matched = false;
+      payload.domains.forEach(function (code) {
+        const normalized = String(code || '').trim().toUpperCase();
+        if (!normalized) return;
+        const option = createElement('option', { value: normalized, text: normalized });
+        if (normalized === previous) {
+          option.selected = true;
+          matched = true;
+        }
+        domainField.appendChild(option);
+      });
+
+      if (!matched) {
+        domainField.value = '';
+      }
+      domainField.disabled = false;
+    } catch (error) {
+      setDomainSelectState('Unable to load domains', true);
+      console.error('Unable to load domains', error);
+    }
   }
 
   function normalizeInputs() {
@@ -114,7 +177,7 @@
         if (start !== null && end !== null) {
           try {
             country.setSelectionRange(start, end);
-          } catch (_) {}
+          } catch {}
         }
       });
       country.addEventListener('blur', function () {
@@ -363,7 +426,7 @@
       message.textContent = isSet
         ? 'Passphrase is saved for this session. Generated keys will remain encrypted.'
         : 'Passphrase is required. Keys will be saved encrypted using this passphrase.';
-    } catch (_) {
+    } catch {
       toast.style.display = 'none';
     }
   }
@@ -373,7 +436,7 @@
     if (!text) return '';
     try {
       return globalThis.btoa(unescape(encodeURIComponent(text)));
-    } catch (_) {
+    } catch {
       return '';
     }
   }
@@ -439,7 +502,7 @@
     });
 
     return {
-      environment: (((document.getElementById('environment') || {}).value) || 'DEV').toUpperCase(),
+      environment: String(((document.getElementById('environment') || {}).value) || '').trim().toUpperCase(),
       domain: ((document.getElementById('domain') || {}).value) || '',
       dn: {
         C: ((document.getElementById('C') || {}).value) || '',
@@ -592,6 +655,7 @@
     if (envField) {
       envField.addEventListener('change', function () {
         syncEnvironmentAttrs();
+        loadTrustDomainsForEnvironment();
       });
     }
 
@@ -625,6 +689,7 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     syncEnvironmentAttrs();
+    loadTrustDomainsForEnvironment();
     bindNavigation();
     bindActions();
     bindInputNormalization();

@@ -4711,6 +4711,68 @@ def _trust_base_url(env: str) -> str:
     raise ValueError("Environment must be DEV or UAT")
 
 
+
+_TRUST_DOMAIN_CODE_URLS = {
+    "DEV": "https://smart.who.int/trust/CodeSystem-Domains-DEV.json",
+    "UAT": "https://smart.who.int/trust/CodeSystem-Domains-UAT.json",
+}
+_TRUST_DOMAIN_CACHE: dict[str, tuple[float, list[str]]] = {}
+_TRUST_DOMAIN_CACHE_TTL_SECONDS = int(os.environ.get("WIZARD_TRUST_DOMAIN_CACHE_TTL", "900") or "900")
+
+
+def _trust_domain_codes_url(env: str) -> str:
+    env_u = (env or "").strip().upper()
+    if env_u not in _TRUST_DOMAIN_CODE_URLS:
+        raise ValueError("Environment must be DEV or UAT")
+    return _TRUST_DOMAIN_CODE_URLS[env_u]
+
+
+def _fetch_trust_domain_codes(env: str) -> list[str]:
+    env_u = (env or "").strip().upper()
+    now = time.time()
+
+    cached = _TRUST_DOMAIN_CACHE.get(env_u)
+    if cached and (now - cached[0]) < _TRUST_DOMAIN_CACHE_TTL_SECONDS:
+        return list(cached[1])
+
+    req = urllib.request.Request(_trust_domain_codes_url(env_u), method="GET")
+    req.add_header("Accept", "application/json")
+    req.add_header("User-Agent", "who-onboarding-wizard/1.0")
+
+    opener, _pinfo = _build_url_opener(DEFAULT_TLS_CLIENT_CONTEXT)
+    with opener.open(req, timeout=20) as resp:  # nosec B310
+        body = resp.read().decode("utf-8", errors="ignore")
+
+    payload = json.loads(body or "{}")
+    concepts = payload.get("concept") or []
+    codes: list[str] = []
+    for item in concepts:
+        if not isinstance(item, dict):
+            continue
+        code = str(item.get("code") or "").strip().upper()
+        if code and code not in codes:
+            codes.append(code)
+
+    if not codes:
+        raise RuntimeError(f"No trust domains returned for {env_u}")
+
+    _TRUST_DOMAIN_CACHE[env_u] = (now, codes)
+    return list(codes)
+
+
+@application.get("/api/trust/domains")
+def api_trust_domains():
+    env = (request.args.get("env") or "").strip().upper()
+    try:
+        codes = _fetch_trust_domain_codes(env)
+        return jsonify(ok=True, env=env, domains=codes)
+    except ValueError as exc:
+        return jsonify(ok=False, error=str(exc)), 400
+    except Exception as exc:
+        logger.warning("trust_domain_fetch_failed", extra={"env": env, "error": str(exc)})
+        return jsonify(ok=False, error="Unable to fetch trust domains right now."), 502
+
+
 def _tls_client_creds():
     """
     Legacy helper: Locate TLS client certificate + key for the current session.
