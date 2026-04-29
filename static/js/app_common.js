@@ -52,12 +52,12 @@
     }
 
     toRemove.forEach(function (node) {
-      try { node.remove(); } catch (_) {}
+      try { node.remove(); } catch {}
     });
 
     toReplace.forEach(function (node) {
       const text = document.createTextNode(node.textContent || '');
-      try { node.replaceWith(text); } catch (_) {}
+      try { node.replaceWith(text); } catch {}
     });
 
     return template.innerHTML;
@@ -86,7 +86,7 @@
       } else if (key in el) {
         try {
           el[key] = value;
-        } catch (_) {
+        } catch {
           el.setAttribute(key, value);
         }
       } else {
@@ -141,7 +141,7 @@
     iframe.src = url;
     document.body.appendChild(iframe);
     window.setTimeout(function () {
-      try { iframe.remove(); } catch (_) {}
+      try { iframe.remove(); } catch {}
     }, 15000);
   }
 

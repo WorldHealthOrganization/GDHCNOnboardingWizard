@@ -59,6 +59,11 @@ def _pick_port(host: str) -> int:
 
 def _serve(host: str, port: int) -> None:
     tls_enabled = (os.environ.get("WIZARD_TLS") or "0").strip().lower() not in {"0", "false", "no", "off"}
+    tls_required = (os.environ.get("WIZARD_ENFORCE_TLS") or "0").strip().lower() not in {"0", "false", "no", "off"}
+
+    if tls_required and not tls_enabled:
+        raise RuntimeError("Packaged release requires HTTPS. Refusing to start backend without TLS.")
+
     if tls_enabled:
         cert_path = Path(os.environ.get("WIZARD_TLS_CERT_FILE") or (Path.home() / ".who-wizard-data" / "backend.crt"))
         key_path = Path(os.environ.get("WIZARD_TLS_KEY_FILE") or (Path.home() / ".who-wizard-data" / "backend.key"))
@@ -106,7 +111,9 @@ def main() -> None:
     host = "127.0.0.1"
     port = _pick_port(host)
 
-    scheme = "https" if (os.environ.get("WIZARD_TLS") or "0").strip().lower() not in {"0", "false", "no", "off"} else "http"
+    tls_required = (os.environ.get("WIZARD_ENFORCE_TLS") or "0").strip().lower() not in {"0", "false", "no", "off"}
+    tls_enabled = tls_required or (os.environ.get("WIZARD_TLS") or "0").strip().lower() not in {"0", "false", "no", "off"}
+    scheme = "https" if tls_enabled else "http"
     print(f"[backend] {scheme}://{host}:{port}", flush=True)
     _serve(host, port)
 

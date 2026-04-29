@@ -3,7 +3,6 @@ const path = require('node:path');
 const fs = require('node:fs');
 const http = require('node:http');
 const https = require('node:https');
-const os = require('node:os');
 const crypto = require('node:crypto');
 const { spawn, spawnSync } = require('node:child_process');
 const getPort = require('get-port').default;
@@ -29,9 +28,24 @@ function isRunningFromUnpackedDist() {
   }
 }
 
-// Use HTTP for unpacked dist testing, HTTPS for installed production app
-const DEFAULT_BACKEND_SCHEME = process.env.WIZARD_BACKEND_SCHEME || (isRunningFromUnpackedDist() ? 'http' : (app.isPackaged ? 'https' : 'http'));
+const IS_TEST_RUNTIME = process.env.NODE_ENV === 'test';
+const IS_RELEASE_RUNTIME = !IS_TEST_RUNTIME && app.isPackaged && !isRunningFromUnpackedDist();
+
+// Development and Jest test runtime keep transport flexibility.
+// Installed packaged releases are HTTPS-only and must not be downgraded
+// via environment variables or launch wrappers.
+const DEFAULT_BACKEND_SCHEME = IS_RELEASE_RUNTIME
+  ? 'https'
+  : (
+    IS_TEST_RUNTIME
+      ? 'http'
+      : (process.env.WIZARD_BACKEND_SCHEME || (isRunningFromUnpackedDist() ? 'http' : (app.isPackaged ? 'https' : 'http')))
+  );
 const BACKEND_SCHEME = DEFAULT_BACKEND_SCHEME === 'https' ? 'https' : 'http';
+
+if (IS_RELEASE_RUNTIME && process.env.WIZARD_BACKEND_SCHEME && process.env.WIZARD_BACKEND_SCHEME.toLowerCase() !== 'https') {
+  process.stderr.write('[main] Ignoring insecure WIZARD_BACKEND_SCHEME in packaged release; forcing HTTPS.\n');
+}
 
 let backend = null;
 let backendPort = null;
@@ -149,41 +163,6 @@ function electronCertFingerprint256(certObj) {
 
 function backendTransport() {
   return BACKEND_SCHEME === 'https' ? https : http;
-}
-
-/**
- * Wait for the backend certificate file to exist.
- * Used during startup to ensure TLS certificate is ready before health check.
- * This prevents race conditions where health check tries HTTPS before cert is generated.
- *
- * @param {number} timeoutMs - Maximum time to wait (default 5 seconds)
- * @returns {Promise<boolean>} - True if cert exists, False if timeout
- */
-async function waitForBackendCertificate(timeoutMs = 5000) {
-  if (BACKEND_SCHEME !== 'https') {
-    return true; // HTTP mode, no cert needed
-  }
-
-  const { cert } = backendTlsPaths();
-  const startTime = Date.now();
-  const checkInterval = 50; // Check every 50ms
-
-  while (Date.now() - startTime < timeoutMs) {
-    if (fs.existsSync(cert)) {
-      try {
-        // Verify we can read it
-        fs.readFileSync(cert, 'utf8');
-        return true;
-      } catch (e) {
-        // File exists but can't read yet, wait more
-        await sleep(checkInterval);
-        continue;
-      }
-    }
-    await sleep(checkInterval);
-  }
-
-  return false; // Timeout waiting for cert
 }
 
 /**
@@ -434,15 +413,6 @@ function killProcessTree(pid) {
     process.kill(pid, 'SIGKILL');
   } catch {
     // Process is already gone.
-  }
-}
-
-function forceKillBackendImage() {
-  if (process.platform !== 'win32' || !backendImageName) return;
-  try {
-    spawnSync('taskkill', ['/IM', backendImageName, '/T', '/F'], { windowsHide: true });
-  } catch {
-    // Best effort only.
   }
 }
 
@@ -784,9 +754,9 @@ function waitForHealth(port, timeoutMs) {
       req.on('error', (error) => {
         // Log certificate validation errors for debugging
         if (error.code === 'CERT_HAS_EXPIRED' ||
-            error.code === 'ERR_TLS_CERT_ALTNAME_INVALID' ||
-            error.code === 'ERR_TLS_CERT_SELF_SIGNED' ||
-            error.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') {
+          error.code === 'ERR_TLS_CERT_ALTNAME_INVALID' ||
+          error.code === 'ERR_TLS_CERT_SELF_SIGNED' ||
+          error.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE') {
           appendMainLog('DEBUG', 'health_check_cert_error', {
             code: error.code,
             message: error.message,
@@ -858,7 +828,8 @@ async function startBackend() {
     TEMP: tmp,
     TMP: tmp,
     WIZARD_BOOTSTRAP_SECRETS_FILE: bootstrapSecretsFile,
-    WIZARD_TLS: BACKEND_SCHEME === 'https' ? '1' : '0',
+    WIZARD_TLS: (IS_RELEASE_RUNTIME || BACKEND_SCHEME === 'https') ? '1' : '0',
+    WIZARD_ENFORCE_TLS: IS_RELEASE_RUNTIME ? '1' : '0',
     WIZARD_TLS_CERT_FILE: tlsPaths.cert,
     WIZARD_TLS_KEY_FILE: tlsPaths.key,
   };
@@ -1174,7 +1145,7 @@ function wireAppLifecycle() {
       return;
     }
 
-    stopBackend().catch(() => {}).finally(() => {
+    stopBackend().catch(() => { }).finally(() => {
       cleanupTmpRoot();
     });
   });
@@ -1278,10 +1249,10 @@ if (process.platform === 'win32') {
     if (backend?.pid) {
       try {
         spawnSync('taskkill', ['/PID', String(backend.pid), '/F'], { windowsHide: true });
-      } catch {}
+      } catch { }
       try {
         spawnSync('taskkill', ['/IM', 'wizard-backend.exe', '/F'], { windowsHide: true });
-      } catch {}
+      } catch { }
     }
   });
 }
@@ -1333,4 +1304,51 @@ async function bootstrapApp() {
   }
 }
 
-bootstrapApp(); // NOSONAR - Electron main process is CommonJS here; top-level await would require an ESM migration.
+if (process.env.NODE_ENV === 'test') {
+  module.exports = {
+    __test__: {
+      isRunningFromUnpackedDist,
+      backendBaseUrl,
+      isTrustedLoopbackCertificateHost,
+      electronCertFingerprint256,
+      backendTransport,
+      getHttpsOptionsForLocalhost,
+      sanitizeClipboardText,
+      isSafeExternalUrl,
+      isLocalWizardUrl,
+      resolveSystemProxyUrl,
+      installAuthHeaders,
+      installContentSecurityPolicy,
+      installApplicationMenu,
+      getIconPath,
+      registerIpcHandlers,
+      openUserGuidance,
+      resetBackendTokens,
+      bootstrapApp,
+      createWindow,
+      wireWebContentGuards,
+      wireAppLifecycle,
+      setBackendPort: (value) => {
+        backendPort = value;
+      },
+      setMainWindow: (value) => {
+        mainWindow = value;
+      },
+      resetTestState: () => {
+        backend = null;
+        backendPort = null;
+        guardianHeaderPort = null;
+        backendImageName = null;
+        mainWindow = null;
+        tmpRoot = null;
+        isQuitting = false;
+        shutdownInFlight = null;
+        cspHeaderPort = null;
+        expectedBackendCertFingerprint = null;
+        resetBackendTokens();
+      },
+    },
+  };
+} else {
+  bootstrapApp(); // NOSONAR - Electron main process is CommonJS here; top-level await would require an ESM migration.
+}

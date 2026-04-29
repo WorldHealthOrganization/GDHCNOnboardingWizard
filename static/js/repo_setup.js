@@ -1,4 +1,8 @@
 (function () {
+  const I18N = (globalThis.I18N && typeof globalThis.I18N.t === 'function')
+    ? globalThis.I18N
+    : { t: function (key, fallback) { return fallback || key; } };
+
   function qs(sel) { return document.querySelector(sel); }
   function qsa(sel) { return Array.from(document.querySelectorAll(sel)); }
 

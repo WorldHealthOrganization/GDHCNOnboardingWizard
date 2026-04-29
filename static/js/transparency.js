@@ -79,19 +79,19 @@
         const token = globalThis.WizardApp.getCsrfToken();
         if (token) return String(token);
       }
-    } catch (_) { }
+    } catch { }
 
     try {
       const meta = document.querySelector('meta[name="csrf-token"]');
       const token = meta ? meta.getAttribute('content') : '';
       if (token) return String(token);
-    } catch (_) { }
+    } catch { }
 
     try {
       const hidden = document.querySelector('input[name="csrf_token"]');
       const token = hidden ? hidden.value : '';
       if (token) return String(token);
-    } catch (_) { }
+    } catch { }
 
     return '';
   }
@@ -114,7 +114,7 @@
     form.submit();
 
     window.setTimeout(() => {
-      try { form.remove(); } catch (_) { }
+      try { form.remove(); } catch { }
     }, 1000);
   }
 

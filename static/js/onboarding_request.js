@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const backPreBtn = document.getElementById('back-pre-btn');
 
   let emailPrepared = false;
-  let sessionWiped  = false;
 
   const wipeOverlay = document.getElementById('wipe-overlay');
   const wipeOkBtn   = document.getElementById('wipe-modal-ok');
@@ -211,7 +210,6 @@ document.addEventListener('DOMContentLoaded', () => {
         // Keep CSRF updated so user can continue using app after wipe
         updateCsrf(data.new_csrf);
 
-        sessionWiped = true;
         wipeBtn.textContent = 'Session wiped';
 
         setStatus('ok', 'Session cleared.');

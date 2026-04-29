@@ -5,7 +5,7 @@ function encodeSecretHeader(value) {
   if (!text) return '';
   try {
     return globalThis.btoa(unescape(encodeURIComponent(text)));
-  } catch (_) {
+  } catch {
     return '';
   }
 }
@@ -111,8 +111,3 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 });
 
-
-function getCsrfTokenFromMeta() {
-  var meta = document.querySelector('meta[name="csrf-token"]');
-  return meta ? meta.getAttribute('content') : '';
-}
